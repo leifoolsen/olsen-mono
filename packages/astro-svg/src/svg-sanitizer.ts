@@ -111,33 +111,36 @@ const SVG_ALLOWED_ATTRIBUTES = [
 // Inline styles are restricted to visual properties and values that cannot load resources or execute legacy CSS.
 // Backslashes and comments are rejected so CSS escapes/comments cannot disguise a blocked token.
 const SAFE_CSS_VALUE = /^(?!.*(?:url\s*\(|expression\s*\(|javascript\s*:|vbscript\s*:|@import|\/\*|\\|[<>])).+$/i;
-const SVG_ALLOWED_STYLES = Object.fromEntries(
-  [
-    'color',
-    'display',
-    'fill',
-    'fill-opacity',
-    'fill-rule',
-    'font-family',
-    'font-size',
-    'font-weight',
-    'height',
-    'max-inline-size',
-    'opacity',
-    'stroke',
-    'stroke-dasharray',
-    'stroke-dashoffset',
-    'stroke-linecap',
-    'stroke-linejoin',
-    'stroke-miterlimit',
-    'stroke-opacity',
-    'stroke-width',
-    'transform',
-    'transform-origin',
-    'visibility',
-    'width',
-  ].map((property) => [property, [SAFE_CSS_VALUE]]),
-);
+const SVG_ALLOWED_STYLE_PROPERTIES = [
+  'color',
+  'display',
+  'fill',
+  'fill-opacity',
+  'fill-rule',
+  'font-family',
+  'font-size',
+  'font-weight',
+  'height',
+  'max-inline-size',
+  'opacity',
+  'stroke',
+  'stroke-dasharray',
+  'stroke-dashoffset',
+  'stroke-linecap',
+  'stroke-linejoin',
+  'stroke-miterlimit',
+  'stroke-opacity',
+  'stroke-width',
+  'transform',
+  'transform-origin',
+  'visibility',
+  'width',
+];
+
+// sanitize-html expects allowedStyles[tagName][propertyName] = [RegExp, ...].
+const SVG_ALLOWED_STYLES: Record<string, Record<string, RegExp[]>> = {
+  '*': Object.fromEntries(SVG_ALLOWED_STYLE_PROPERTIES.map((property) => [property, [SAFE_CSS_VALUE]])),
+};
 
 const isLocalFragment = (value: string): boolean => /^#[A-Za-z0-9_.:-]+$/.test(value.trim());
 
