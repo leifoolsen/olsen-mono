@@ -543,6 +543,23 @@ git config --global fetch.prune true
 
 ---
 
+## Emergency Undo / Safety Net
+
+If a rebase goes wrong, you can always recover cleanly:
+
+- **Cancel an in-progress rebase:** Returns your branch to its exact state before you started rebasing.
+  ```bash
+  git rebase --abort
+  ```
+- **Undo a completed rebase:** If you finished a rebase and realized something broke, check your local history log (`reflog`) and reset back to the state right before the rebase started:
+  ```bash
+  git reflog
+  # Find the entry right before "rebase (start)", e.g., HEAD@{2}, then run:
+  git reset --hard HEAD@{2}
+  ```
+
+---
+
 ## 📦 Create a new workspace package
 
 1. Create a new workspace package using the `turbo` template: `pnpm turbo`.
