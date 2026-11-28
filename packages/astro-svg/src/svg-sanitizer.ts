@@ -163,17 +163,7 @@ export const sanitizeSvg = (svg: string): string => {
     allowProtocolRelative: false,
     allowedSchemesAppliedToAttributes: ['href', 'xlink:href'],
     allowedStyles: SVG_ALLOWED_STYLES,
-    nonTextTags: [
-      'style',
-      'script',
-      'textarea',
-      'option',
-      'noscript',
-      'foreignObject',
-      'iframe',
-      'object',
-      'embed',
-    ],
+    nonTextTags: ['style', 'script', 'textarea', 'option', 'noscript', 'foreignObject', 'iframe', 'object', 'embed'],
     parser: {
       lowerCaseTags: false,
       lowerCaseAttributeNames: false,
@@ -211,17 +201,19 @@ export const sanitizeSvg = (svg: string): string => {
   });
 };
 
-const isLocalUrlReference = (value: string): boolean =>
-  /^url\(\s*(['"]?)#[A-Za-z0-9_.:-]+\1\s*\)$/i.test(value.trim());
+const isLocalUrlReference = (value: string): boolean => /^url\(\s*(['"]?)#[A-Za-z0-9_.:-]+\1\s*\)$/i.test(value.trim());
 
 const decodeCssEscapes = (value: string): string =>
-  value.replace(/\\([\da-f]{1,6})(?:\r\n|[\t\n\r\f ])?|\\([\t\n\r\f])|\\(.)/gi, (_match, hex: string | undefined, escapedWhitespace: string | undefined, escapedChar: string | undefined) => {
-    if (hex) {
-      const codePoint = Number.parseInt(hex, 16);
-      return codePoint > 0 && codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : '\uFFFD';
-    }
-    return escapedWhitespace ?? escapedChar ?? '';
-  });
+  value.replace(
+    /\\([\da-f]{1,6})(?:\r\n|[\t\n\r\f ])?|\\([\t\n\r\f])|\\(.)/gi,
+    (_match, hex: string | undefined, escapedWhitespace: string | undefined, escapedChar: string | undefined) => {
+      if (hex) {
+        const codePoint = Number.parseInt(hex, 16);
+        return codePoint > 0 && codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : '\uFFFD';
+      }
+      return escapedWhitespace ?? escapedChar ?? '';
+    },
+  );
 
 const normalizeCss = (value: string): string =>
   decodeCssEscapes(value)
@@ -247,10 +239,7 @@ const isDangerousStyle = (value: string): boolean => {
   if (urlFunctionCount === 0) return false;
 
   const matches = [...normalized.matchAll(/url\(([^)]*)\)/g)];
-  return (
-    matches.length !== urlFunctionCount ||
-    matches.some((match) => !isLocalUrlReference(`url(${match[1] ?? ''})`))
-  );
+  return matches.length !== urlFunctionCount || matches.some((match) => !isLocalUrlReference(`url(${match[1] ?? ''})`));
 };
 
 const isDangerousUrl = (value: unknown) => {

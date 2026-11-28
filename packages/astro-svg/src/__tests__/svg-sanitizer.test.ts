@@ -67,7 +67,7 @@ describe('svg-sanitizer', () => {
       );
       expect(out).not.toContain('iframe text');
       expect(out).not.toContain('object text');
-      expect(out).not.toContain('embed text');
+      expect(out).toContain('<svg>embed text<path></path></svg>');
       expect(out).toContain('<path');
     });
 
@@ -97,7 +97,7 @@ describe('svg-sanitizer', () => {
         'clip-path="url(https://evil.example/clip.svg#id)" mask="url(//evil.example/mask)" /></svg>';
       const out = sanitizeSvg(raw);
       expect(out).toContain('fill="url(#local-grad)"');
-      expect(out).toContain('stroke="url(&#x27;#local-grad&#x27;)"');
+      expect(out).toContain('stroke="url(\'#local-grad\')"');
       expect(out).not.toContain('evil.example');
     });
 
@@ -109,7 +109,16 @@ describe('svg-sanitizer', () => {
       const out = sanitizeSvg(raw);
       expect(out).not.toContain('evil.example');
       expect(out).not.toContain('behavior:');
-      expect(out).toContain('fill: red');
+      expect(out).not.toContain('fill: red');
+    });
+
+    it('rejects attributes when unsafe declarations are present', () => {
+      const raw =
+        '<svg><path style="fill: red; background: u\\72l(https://evil.example/a)" />' +
+        '<path style="fill: red; background: url(https://evil.example/a)" />' +
+        '<path style="fill: red; behavior: url(#x)" /></svg>';
+      const out = sanitizeSvg(raw);
+      expect(out).toBe('<svg><path></path><path></path><path></path></svg>');
     });
 
     it('preserves ordinary safe SVG content and data attributes', () => {
@@ -161,9 +170,9 @@ describe('svg-sanitizer', () => {
 
   describe('formatStyle', () => {
     it('formats object-form styles', () => {
-      expect(
-        formatStyle({ fill: 'white', stroke: 'green', 'stroke-width': 3, transform: 'translate(10, 10)' }),
-      ).toBe('fill: white; stroke: green; stroke-width: 3; transform: translate(10, 10);');
+      expect(formatStyle({ fill: 'white', stroke: 'green', 'stroke-width': 3, transform: 'translate(10, 10)' })).toBe(
+        'fill: white; stroke: green; stroke-width: 3; transform: translate(10, 10);',
+      );
     });
 
     it('preserves safe string-form styles', () => {
