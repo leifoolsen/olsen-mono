@@ -108,24 +108,43 @@ const SVG_ALLOWED_ATTRIBUTES = [
   'data-*',
 ];
 
+// Inline styles are restricted to visual properties and values that cannot load resources or execute legacy CSS.
+// Backslashes and comments are rejected so CSS escapes/comments cannot disguise a blocked token.
+const SAFE_CSS_VALUE = /^(?!.*(?:url\s*\(|expression\s*\(|javascript\s*:|vbscript\s*:|@import|\/\*|\\|[<>])).+$/i;
+const SVG_ALLOWED_STYLES = Object.fromEntries(
+  [
+    'color',
+    'display',
+    'fill',
+    'fill-opacity',
+    'fill-rule',
+    'font-family',
+    'font-size',
+    'font-weight',
+    'height',
+    'max-inline-size',
+    'opacity',
+    'stroke',
+    'stroke-dasharray',
+    'stroke-dashoffset',
+    'stroke-linecap',
+    'stroke-linejoin',
+    'stroke-miterlimit',
+    'stroke-opacity',
+    'stroke-width',
+    'transform',
+    'transform-origin',
+    'visibility',
+    'width',
+  ].map((property) => [property, [SAFE_CSS_VALUE]]),
+);
+
+const isLocalFragment = (value: string): boolean => /^#[A-Za-z0-9_.:-]+$/.test(value.trim());
+
 /**
- * Sanitizer for inline SVG strings.
- *
- * This uses `sanitize-html` to sanitize SVG strings.
- *
- * @note:
- * allowedSchemes: [],  allows same-document #fragment links while blocking all external http://, https://, data:, and JavaScript: URLs
- * - nonTextTags: By default, sanitize-html strips unknown tags like <foreignObject> or <iframe> but leaves their inner
- *   text/content behind. Adding 'foreignObject', 'iframe', 'object', and 'embed' to nonTextTags strips both the tag
- *   and everything inside it—matching DOMPurify's FORBID_TAGS behavior.
- * - Same-document <use href="#icon-id"> fragments: sanitize-html allows relative fragment URLs (#icon-id) on href by
- *   default while blocking JavaScript: and data: schemes via allowedSchemes: ['http', 'https'].
- * - One critical detail when configuring sanitize-html for inline SVGs: set parser.lowerCaseTags: false and
- *   parser.lowerCaseAttributeNames: false, and make sure you allow SVG-specific tags (clipPath, linearGradient,
- *   radialGradient, fe* filters if used) and data-* attributes so icons aren't accidentally stripped or broken.
- *
- * @param svg The SVG string to sanitize.
- * @returns The sanitized SVG string, or an empty string if sanitization fails.
+ * Sanitize inline SVG with an explicit allowlist. External URL schemes are disabled; the only URL-bearing
+ * reference intentionally supported is a same-document fragment on <use>. Presentation attributes that can
+ * contain url(...) are separately restricted to local fragments.
  */
 export const sanitizeSvg = (svg: string): string => {
   if (!svg) return svg;
@@ -136,31 +155,51 @@ export const sanitizeSvg = (svg: string): string => {
       '*': SVG_ALLOWED_ATTRIBUTES,
       use: ['href', 'xlink:href'],
     },
-    allowedSchemes: [], // ['http', 'https'],
+    // sanitize-html still permits relative URLs with no scheme, so <use> is additionally restricted below.
+    allowedSchemes: [],
     allowProtocolRelative: false,
     allowedSchemesAppliedToAttributes: ['href', 'xlink:href'],
-    nonTextTags: ['style', 'script', 'textarea', 'option', 'noscript', 'foreignObject', 'iframe', 'object', 'embed'],
+    allowedStyles: SVG_ALLOWED_STYLES,
+    nonTextTags: [
+      'style',
+      'script',
+      'textarea',
+      'option',
+      'noscript',
+      'foreignObject',
+      'iframe',
+      'object',
+      'embed',
+    ],
     parser: {
       lowerCaseTags: false,
       lowerCaseAttributeNames: false,
     },
     transformTags: {
-      /**
-       * The transformTags hook ensures any url(...) value in presentation attributes only references a local #id.
-       * By default, sanitize-html only validates URL schemes on href, src, and cite. In SVG, attributes like
-       * fill="url(https://evil.com)" or clip-path="url(...)" can also make external requests, whereas safe gradients
-       * use local fragments (fill="url(#my-gradient)").
-       * @param tagName
-       * @param attribs
-       */
       '*': (tagName, attribs) => {
-        for (const attr of ['fill', 'stroke', 'clip-path', 'mask']) {
-          if (
-            attribs[attr] &&
-            /url\s*\(/i.test(attribs[attr]) &&
-            !/^url\(\s*['"]?#[a-zA-Z0-9_-]+['"]?\s*\)$/i.test(attribs[attr].trim())
-          ) {
-            delete attribs[attr];
+        for (const [attributeName, value] of Object.entries(attribs)) {
+          const normalizedName = attributeName.toLowerCase();
+
+          // Event handlers are never part of the SVG API, regardless of casing.
+          if (normalizedName.startsWith('on')) {
+            delete attribs[attributeName];
+            continue;
+          }
+
+          // <use> is only allowed to reference an ID in this document, not a path or remote resource.
+          if (tagName.toLowerCase() === 'use' && ['href', 'xlink:href'].includes(normalizedName)) {
+            if (!isLocalFragment(value)) delete attribs[attributeName];
+            continue;
+          }
+
+          // SVG presentation attributes can trigger resource loads through url(...). Permit local paint-server
+          // references only; reject malformed, escaped, or external forms.
+          if (['fill', 'stroke', 'clip-path', 'mask'].includes(normalizedName) && /url\s*\(/i.test(value)) {
+            if (!isLocalUrlReference(value)) delete attribs[attributeName];
+          }
+
+          if (normalizedName === 'style' && isDangerousStyle(value)) {
+            delete attribs[attributeName];
           }
         }
         return { tagName, attribs };
@@ -169,37 +208,60 @@ export const sanitizeSvg = (svg: string): string => {
   });
 };
 
-const isDangerousUrl = (value: unknown) => {
-  const normalized = String(value)
-    .trim()
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are ok here
-    .replace(/\u0000/g, '')
+const isLocalUrlReference = (value: string): boolean =>
+  /^url\(\s*(['"]?)#[A-Za-z0-9_.:-]+\1\s*\)$/i.test(value.trim());
+
+const decodeCssEscapes = (value: string): string =>
+  value.replace(/\\([\da-f]{1,6})(?:\r\n|[\t\n\r\f ])?|\\([\t\n\r\f])|\\(.)/gi, (_match, hex: string | undefined, escapedWhitespace: string | undefined, escapedChar: string | undefined) => {
+    if (hex) {
+      const codePoint = Number.parseInt(hex, 16);
+      return codePoint > 0 && codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : '\uFFFD';
+    }
+    return escapedWhitespace ?? escapedChar ?? '';
+  });
+
+const normalizeCss = (value: string): string =>
+  decodeCssEscapes(value)
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: strip CSS control characters before checking tokens
+    .replace(/[\u0000-\u0020\u007f]+/g, '')
     .toLowerCase();
-  return /^javascript\s*:/i.test(normalized) || /^vbscript\s*:/i.test(normalized) || /^data\s*:/i.test(normalized);
-};
 
 const isDangerousStyle = (value: string): boolean => {
-  /** Normalize whitespace, null bytes, and CSS hex escapes (\6a = 'j', etc.) */
-  const normalized = value
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are ok here
-    .replace(/[\u0000\s]+/g, '')
-    .toLowerCase();
-
-  return (
+  const normalized = normalizeCss(value);
+  if (
     normalized.includes('expression(') ||
     normalized.includes('javascript:') ||
     normalized.includes('vbscript:') ||
-    /url\(\s*['"]?(?!#)/i.test(value.trim()) // Blocks external/data url(...) while allowing url(#local-id)
+    normalized.includes('@import') ||
+    normalized.includes('-moz-binding') ||
+    normalized.includes('behavior:')
+  ) {
+    return true;
+  }
+
+  const urlFunctionCount = normalized.match(/url\(/g)?.length ?? 0;
+  if (urlFunctionCount === 0) return false;
+
+  const matches = [...normalized.matchAll(/url\(([^)]*)\)/g)];
+  return (
+    matches.length !== urlFunctionCount ||
+    matches.some((match) => !isLocalUrlReference(`url(${match[1] ?? ''})`))
   );
 };
 
+const isDangerousUrl = (value: unknown) => {
+  const normalized = String(value)
+    .trim()
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are ignored during URL checks
+    .replace(/[\u0000-\u0020\u007f]+/g, '')
+    .toLowerCase();
+  return /^(?:javascript|vbscript|data):/.test(normalized);
+};
+
 /**
- * Strictly sanitize an attribute entry: throw on tag/quote characters.
- * Rule for sanitizing attribute values.
- * * escape attribute values when serializing
- * * reject dangerous names/URL schemes
- * * reject event handlers
- * * allow ordinary text and entities as data
+ * Sanitize an attribute entry before serializing it onto an SVG element.
+ * Names are allowlist-checked by the caller's component context; event handlers and dangerous URLs are rejected.
  */
 export const sanitizeAttribute = ([key, value]: [string, unknown]) => {
   if (value == null) return null;
@@ -213,7 +275,7 @@ export const sanitizeAttribute = ([key, value]: [string, unknown]) => {
   const raw = String(value);
 
   // Reject actual markup or control chars, not escaped entities.
-  // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are ok here
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are rejected in serialized attributes
   if (/<\s*\/?[a-zA-Z]/.test(raw) || /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(raw)) {
     throw new Error(`The "${key}" attribute value cannot contain HTML tags.`);
   }
@@ -236,7 +298,7 @@ export const formatSize = (val: string | number | undefined | null, fallback?: s
   return typeof val === 'number' ? `${val}em` : val;
 };
 
-/** Formats style value. If the Value is a string, it is returned as is. Otherwise, it is converted to a string. */
+/** Formats style value. CSS escapes, resource URLs, and declaration injection are rejected. */
 const CSS_PROP_NAME_RE = /^(--[a-zA-Z0-9_-]+|[a-zA-Z-]+)$/;
 
 export const formatStyle = (style?: string | Record<string, unknown> | null | undefined): string => {
@@ -244,7 +306,7 @@ export const formatStyle = (style?: string | Record<string, unknown> | null | un
 
   if (typeof style === 'string') {
     const trimmed = style.trim();
-    if (!trimmed || isDangerousStyle(trimmed)) return '';
+    if (!trimmed || isDangerousStyle(trimmed) || /\\|\/\*/.test(trimmed)) return '';
     return trimmed;
   }
 
@@ -252,8 +314,8 @@ export const formatStyle = (style?: string | Record<string, unknown> | null | un
     .filter(([key, value]) => {
       if (value == null || !CSS_PROP_NAME_RE.test(key)) return false;
       const strVal = String(value);
-      // Prevent semicolon injection breaking out of a property value
-      if (strVal.includes(';') || strVal.includes('{') || strVal.includes('}')) return false;
+      // Prevent semicolon/declaration injection and CSS escape obfuscation in object-form styles.
+      if (/[;{}\\]/.test(strVal) || /\/\*/.test(strVal)) return false;
       return !isDangerousStyle(strVal);
     })
     .map(([key, value]) => `${key}: ${value};`)
