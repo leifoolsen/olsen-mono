@@ -25,11 +25,6 @@
       grid-template-columns: max-content 1fr;
       row-gap: 0;
 
-      &:not(:has(label:not([role="checkbox"]))) {
-        grid-template-areas: "control";
-        grid-template-columns: 1fr;
-      }
-
       &:has([role="alert"]) {
         grid-template-areas:
           "label control"
@@ -42,6 +37,12 @@
             "error";
           grid-template-columns: 1fr;
         }
+      }
+
+      /* biome-ignore lint/style/noDescendingSpecificity: Ok for now. Nees refactoring */
+      &:not(:has(label:not([role="checkbox"]))) {
+        grid-template-areas: "control";
+        grid-template-columns: 1fr;
       }
     }
 
@@ -56,6 +57,7 @@
         grid-template-columns: 1fr;
       }
 
+      /* biome-ignore lint/style/noDescendingSpecificity: Ok for now. Nees refactoring */
       &:has([role="alert"]) {
         grid-template-areas:
           "control label"

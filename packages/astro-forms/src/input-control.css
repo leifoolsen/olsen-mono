@@ -14,10 +14,6 @@
       cursor: pointer;
     }
 
-    &:has([readonly]:not([role="combobox"])) {
-      color: var(--subtle-text);
-    }
-
     &:has(:disabled) {
       color: var(--muted-text);
     }
@@ -35,52 +31,16 @@
       padding-inline: var(--space-3xs);
     }
 
+    &:has([readonly]:not([role="combobox"])) {
+      color: var(--subtle-text);
+    }
+
     @media (hover: hover) {
       &:hover:not(:has(:disabled)) {
         box-shadow: 0 0 12px 2px oklch(from Highlight l c h / 90%);
       }
     }
-  }
 
-  .form-input-control:not(:has(:is([type="checkbox"], [type="radio"], [type="range"]))) {
-    background-color: var(--input-background-color);
-    border: 1px solid var(--border-color);
-    border-radius: var(--space-2xs);
-    box-sizing: border-box;
-    padding-inline: var(--space-s);
-    position: relative;
-    width: 100%;
-
-    &:has(
-        :is(input, textarea)[aria-invalid="true"]:not(:placeholder-shown),
-        select[aria-invalid="true"] option:not([value=""]):checked
-      ) {
-      border-color: var(--error-500);
-    }
-
-    &:has(:disabled) {
-      border-color: var(--muted-border-color);
-    }
-
-    &:has(:is(:disabled, [readonly], input:placeholder-shown)),
-    &:has(select option[value=""]:checked),
-    &:has(select):not(:has(select option:checked)) {
-      & .form-clear-icon {
-        /* biome-ignore lint/complexity/noImportantStyles: The !important is due to another class name used in combination with this class. Will fix it later. */
-        display: none !important;
-      }
-    }
-
-    &:has([readonly]) {
-      border-style: dashed;
-    }
-
-    &:has(textarea) {
-      padding-inline: 0;
-    }
-  }
-
-  .form-input-control {
     & :is(input:not(:is([type="checkbox"], [type="radio"])), select, textarea) {
       appearance: none;
       -webkit-appearance: none;
@@ -99,6 +59,46 @@
 
       &::placeholder {
         color: var(--subtle-text);
+      }
+    }
+  }
+
+  /* biome-ignore lint/style/noDescendingSpecificity: Ok for now. Nees refactoring */
+  .form-input-control:not(:has(:is([type="checkbox"], [type="radio"], [type="range"]))) {
+    background-color: var(--input-background-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--space-2xs);
+    box-sizing: border-box;
+    padding-inline: var(--space-s);
+    position: relative;
+    width: 100%;
+
+    /* biome-ignore lint/style/noDescendingSpecificity: Ok for now. Nees refactoring */
+    &:has(textarea) {
+      padding-inline: 0;
+    }
+
+    &:has([readonly]) {
+      border-style: dashed;
+    }
+
+    &:has(:disabled) {
+      border-color: var(--muted-border-color);
+    }
+
+    &:has(
+        :is(input, textarea)[aria-invalid="true"]:not(:placeholder-shown),
+        select[aria-invalid="true"] option:not([value=""]):checked
+      ) {
+      border-color: var(--error-500);
+    }
+
+    &:has(:is(:disabled, [readonly], input:placeholder-shown)),
+    &:has(select option[value=""]:checked),
+    &:has(select):not(:has(select option:checked)) {
+      & .form-clear-icon {
+        /* biome-ignore lint/complexity/noImportantStyles: The !important is due to another class name used in combination with this class. Will fix it later. */
+        display: none !important;
       }
     }
   }
