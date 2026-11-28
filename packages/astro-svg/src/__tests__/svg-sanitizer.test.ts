@@ -175,7 +175,7 @@ describe('svg-sanitizer', () => {
       expect(formatStyle({ '--stroke-color': 'currentColor', opacity: 0.8 })).toBe(
         '--stroke-color: currentColor; opacity: 0.8;',
       );
-      expect(formatStyle({ color: 'red; position: fixed' })).toBe('--stroke-color: currentColor; opacity: 0.8;');
+      expect(formatStyle({ color: 'red; position: fixed' })).toBe('');
       expect(formatStyle('background: url(https://evil.example)')).toBe('');
       expect(formatStyle('background: u\\72l(https://evil.example)')).toBe('');
     });
