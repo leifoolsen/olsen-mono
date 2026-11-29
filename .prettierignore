@@ -7,5 +7,6 @@
 **/CHANGELOG.md
 dist/
 .astro/
+.changeset/
 node_modules/
 
