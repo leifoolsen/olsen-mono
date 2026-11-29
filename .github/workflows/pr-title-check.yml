@@ -1,0 +1,41 @@
+# Triggers automatically whenever a PR is opened, reopened, or its title is edited. Enable "Require PR title to follow Conventional Commits".
+# Recommended Repo Setting:
+#  In GitHub, go to Settings → General → Pull Requests and set the default commit message for Squash merging to
+#  Pull request title (or Pull request title and description). Combined with branch protection requiring this status
+#  check to pass, invalid commit titles can never reach main.
+
+name: Check PR Title
+
+on:
+  pull_request:
+    types:
+      - opened
+      - edited
+      - synchronize
+      - reopened
+
+permissions:
+  pull-requests: read
+
+jobs:
+  validate-pr-title:
+    name: Validate Conventional PR Title
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            docs
+            refactor
+            test
+            chore
+            style
+            perf
+          requireScope: false
+          subjectPattern: ^[a-z].*
+          subjectPatternError: |
+            The subject "{subject}" must start with a lowercase letter (e.g., "feat: add login button").

@@ -11,7 +11,7 @@ allowBuilds:
 catalog:
   '@astrojs/check': 0.9.12
   '@astrojs/node': 11.1.14
-  '@types/node': 26.6.6
+  '@types/node': 26.6.11
   '@types/sanitize-html': 2.16.2
   astro: 7.4.13
   happy-dom: 21.0.4
