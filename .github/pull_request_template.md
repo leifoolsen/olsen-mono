@@ -22,7 +22,7 @@
 ## Pre-Merge Checklist
 
 - [ ] Branch is up to date with `main` (rebased cleanly without merge commits)
-- [ ] Changeset added (`pnpm changeset`) or confirmed no package version bump is needed
+- [ ] Changeset added (`pnpm changeset`) for user-facing changes (or confirmed none needed for `docs`/`chore`/`test`)
 - [ ] Code follows the project's style and linting guidelines
 - [ ] Self-review of the diff completed
 - [ ] Documentation updated (if applicable)
