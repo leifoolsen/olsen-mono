@@ -1,0 +1,29 @@
+# Validates branch names whenever a Pull Request is opened or updated
+
+name: Check Branch Name
+
+on:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - synchronize
+
+jobs:
+  validate-branch-name:
+    name: Validate Branch Naming Convention
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check branch name format
+        env:
+          BRANCH_NAME: ${{ github.head_ref }}
+        run: |
+          PATTERN="^((feat|fix|hotfix|refactor|docs|chore|test)/[a-z0-9]+(-[a-z0-9]+)*|dependabot/.*|renovate/.*)$"
+          if [[ ! "$BRANCH_NAME" =~ $PATTERN ]]; then
+            echo "❌ Invalid branch name: '$BRANCH_NAME'"
+            echo "Branch names must match: <type>/<short-kebab-case-description>"
+            echo "Allowed types: feat, fix, hotfix, refactor, docs, chore, test"
+            echo "Examples: feat/123-user-avatar, fix/login-redirect, docs/update-readme"
+            exit 1
+          fi
+          echo "✅ Valid branch name: '$BRANCH_NAME'"
