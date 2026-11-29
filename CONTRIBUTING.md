@@ -155,8 +155,9 @@ We follow **Conventional Commits**. Because we **Squash and merge** into `main`,
 
 ### Rules & Examples
 
+- **Both the type and the first word after `: ` must start with lowercase:** e.g., `docs: add contributing guide` (not `docs: Add contributing guide`).
 - **Use imperative, present tense:** `"add feature"` (not `"added feature"` or `"adds feature"`).
-- **Start with lowercase & omit trailing period:** Keep the subject line under **72 characters**.
+- **Omit trailing period & keep subject concise:** Aim for **72 characters** or fewer.
 - **Mark breaking changes:** Add `!` before the colon (`feat!: drop support for Node 18`) or add `BREAKING CHANGE:` in the footer.
 
 ```text
@@ -167,7 +168,27 @@ docs: add Git rebase and squash workflow to CONTRIBUTING.md
 
 ---
 
-## 5. Recommended Git Configuration
+## 5. Versioning & Changesets
+
+We use [`@changesets/cli`](https://github.com/changesets/changesets) to manage package versions and changelogs automatically on merge to `main`.
+
+### When to Add a Changeset
+
+Run `pnpm changeset` on your feature branch **before opening or merging a PR** whenever your changes affect published packages or components:
+
+- **`patch`**: Bug fixes, style tweaks, or internal refactors that don't alter public APIs.
+- **`minor`**: New components, new props, or backward-compatible features.
+- **`major`**: Breaking changes to existing component APIs, props, or behavior.
+
+Commit the generated `.changeset/*.md` file along with your branch changes.
+
+### When to Skip a Changeset
+
+You do **not** need to run `pnpm changeset` for changes that do not affect published package code—such as `docs:`, `test:`, `chore:`, or CI workflow updates.
+
+---
+
+## 6. Recommended Git Configuration
 
 Run these commands once locally to set helpful defaults for this workflow:
 
@@ -184,7 +205,7 @@ git config --global fetch.prune true
 
 ---
 
-## 6. Emergency Undo / Safety Net
+## 7. Emergency Undo / Safety Net
 
 If a rebase goes wrong, you can always recover cleanly:
 
