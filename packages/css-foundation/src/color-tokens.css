@@ -360,8 +360,7 @@ body,
   /*--_raw-contrast: oklch(from var(--swatch-color) round(1.21 - l) 0 0deg);*/
   /*--_raw-contrast: oklch(from var(--swatch-color) calc((1 - sign(l - 0.72)) * 100%) 0 0deg);*/
   /*--_raw-contrast: contrast-color(var(--swatch-color));*/
-  --l-threshold: 0.56;
-  --_raw-contrast: oklch(from var(--swatch-color) clamp(0, (l / var(--l-threshold, 0.62) - 1) * -infinity, 1) 0 h);
+  --_raw-contrast: oklch(from var(--swatch-color) clamp(0, (l / var(--l-threshold, 0.52) - 1) * -infinity, 1) 0 h);
 
   --normal-text: oklch(from var(--_raw-contrast) l c h / 0.96);
   --subtle-text: oklch(from var(--_raw-contrast) l c h / 0.74);

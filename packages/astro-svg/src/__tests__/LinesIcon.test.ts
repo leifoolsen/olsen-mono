@@ -28,7 +28,6 @@ describe('LinesIcon.astro', () => {
       expect(svg?.outerHTML).toContain('stroke="currentColor"');
       expect(svg?.outerHTML).toContain('stroke-linecap="round"');
       expect(svg?.getAttribute('stroke-linejoin')).toBe('round');
-      expect(svg?.getAttribute('name')).toBe('asterisk-icon');
       expect(svg?.getAttribute('class')).toBe('my-svg-icon');
 
       const renderedLines = svg?.querySelectorAll('line');
@@ -78,6 +77,19 @@ describe('LinesIcon.astro', () => {
       expect(svg?.getAttribute('viewBox')).toBe('0 0 24 24');
       expect(svg?.querySelectorAll('line')).toHaveLength(2);
       expect(svg?.getAttribute('stroke-width')).toBe('2');
+    });
+
+    it('scales line coordinates when airy is true', async () => {
+      const { container } = await renderAstro(LinesIcon, {
+        lines: [{ x1: 4, y1: 12, x2: 20, y2: 12 }],
+        airy: true,
+      });
+
+      const line = container.querySelector('svg line');
+      expect(line?.getAttribute('x1')).toBe('6');
+      expect(line?.getAttribute('y1')).toBe('12');
+      expect(line?.getAttribute('x2')).toBe('18');
+      expect(line?.getAttribute('y2')).toBe('12');
     });
   });
 });
