@@ -49,9 +49,18 @@ jobs:
           TURBO_CACHE_DIR: .turbo
 
       - name: Create Release PR or Publish
+        id: changesets
         uses: changesets/action@v1
         with:
           publish: pnpm release -- --cache-dir=".turbo"
           version: pnpm version-packages
+          commit: "chore: version packages"
+          title: "chore: version packages"
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+
+      - name: Enable Auto-Merge on Release PR
+        if: steps.changesets.outputs.pullRequestNumber
+        run: gh pr merge --auto --squash "${{ steps.changesets.outputs.pullRequestNumber }}"
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
