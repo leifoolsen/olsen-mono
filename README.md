@@ -440,126 +440,6 @@ The architecture distinguishes between Pre-Merge Validation (**CI**) and Post-Me
 
 ---
 
-## Git Workflow: Updating & Merging Feature Branches
-
-To keep commit history clean and avoid recurring merge conflicts, follow this workflow when working on feature branches:
-
-### 1. Keep `main` up to date
-
-Always update your local `main` branch using fast-forward only:
-
-```bash
-git checkout main
-git pull --ff-only
-```
-
-### 2. Rebase your feature branch onto `main`
-
-Regularly replay your feature commits on top of the latest `main`. Avoid mixing `git merge` into a branch you intend to rebase.
-
-```bash
-git checkout <feature-branch>
-git rebase main
-```
-
-- **If conflicts occur:** Resolve them in your editor, stage the files with `git add <file>`, and run `git rebase --continue`. (Use `git rebase --abort` to cancel).
-
-### 3. Push updates to your remote branch
-
-Because rebasing rewrites branch history, update your remote feature branch safely using `--force-with-lease`:
-
-```bash
-git push --force-with-lease
-```
-
-### 4. Squash when merging into `main`
-
-Only squash commits once the feature is complete and ready to be merged into `main`:
-
-- **Via Pull Request:** Select the **Squash and merge** option.
-- **Via CLI:**
-  ```bash
-  git checkout main
-  git merge --squash <feature-branch>
-  git commit -m "feat: add concise description of feature"
-  ```
-
----
-
-## Working with Multiple Feature Branches
-
-### Scenario 1: Independent Feature Branches
-
-If `feature-1` and `feature-2` both branch off `main` and do not depend on each other, follow the standard workflow:
-
-1. Squash-merge `feature-1` into `main`.
-2. Update your local `main` branch:
-   ```bash
-   git checkout main
-   git pull --ff-only
-   ```
-3. Rebase `feature-2` onto the updated `main`:
-   ```bash
-   git checkout feature-2
-   git rebase main
-   git push --force-with-lease
-   ```
-
-### Scenario 2: `feature-2` Needs Code from `feature-1`
-
-If both branches start from `main`, but `feature-2` needs changes from `feature-1` before `feature-1` is merged:
-
-1. **Sync `feature-2` with `feature-1` using rebase** (avoid `git pull` or `git merge`):
-   ```bash
-   git checkout feature-2
-   git rebase feature-1
-   ```
-2. **Once `feature-1` is squash-merged into `main`**, update `main` and use `--onto` so Git only replays `feature-2`'s commits onto `main` (skipping `feature-1`'s old commits to avoid duplicate conflicts):
-   ```bash
-   git checkout main
-   git pull --ff-only
-
-   git checkout feature-2
-   git rebase --onto main feature-1
-   git push --force-with-lease
-   ```
-
----
-
-## Recommended Git Configuration
-
-Run these commands once to set helpful defaults for this workflow:
-
-```bash
-# Default to fast-forward only when running `git pull`
-git config --global pull.ff only
-
-# Remember how you resolved conflicts so Git can auto-resolve them if they reappear
-git config --global rerere.enabled true
-
-# Automatically clean up stale remote-tracking branches on fetch/pull
-git config --global fetch.prune true
-```
-
----
-
-## Emergency Undo / Safety Net
-
-If a rebase goes wrong, you can always recover cleanly:
-
-- **Cancel an in-progress rebase:** Returns your branch to its exact state before you started rebasing.
-  ```bash
-  git rebase --abort
-  ```
-- **Undo a completed rebase:** If you finished a rebase and realized something broke, check your local history log (`reflog`) and reset back to the state right before the rebase started:
-  ```bash
-  git reflog
-  # Find the entry right before "rebase (start)", e.g., HEAD@{2}, then run:
-  git reset --hard HEAD@{2}
-  ```
-
----
-
 ## 📦 Create a new workspace package
 
 1. Create a new workspace package using the `turbo` template: `pnpm turbo`.
@@ -581,7 +461,7 @@ To achieve 100% self-contained, air-gapped deployments without external CDN runt
   <script src="/js/htmx.min.js"></script>
   ```
 
-## 📝 Automated API Documentation
+## 📝 Automated API Documentation (TODO)
 
 This monorepo automatically generates and syncs API documentation directly from TypeScript source code source-of-truth via [TypeDoc](https://typedoc.org) and [typedoc-plugin-markdown](https://typedoc-plugin-markdown.org).
 
@@ -706,5 +586,140 @@ Useful turbo commands.
 ```bash
 pnpm turbo run test-coverage --summarize
 ```
+
+---
+
+# Git Workflow: Updating & Merging Feature Branches
+
+To keep commit history clean and avoid recurring merge conflicts, follow this workflow when working on feature branches:
+
+### 1. Keep `main` up to date
+
+Always update your local `main` branch using fast-forward only:
+
+```bash
+git checkout main
+git pull --ff-only
+```
+
+### 2. Rebase your feature branch onto `main`
+
+Regularly replay your feature commits on top of the latest `main`. Avoid mixing `git merge` into a branch you intend to rebase.
+
+```bash
+git checkout <feature-branch>
+git rebase main
+```
+
+- **If conflicts occur:** Resolve them in your editor, stage the files with `git add <file>`, and run `git rebase --continue`. (Use `git rebase --abort` to cancel).
+
+### 3. Push updates to your remote branch
+
+Because rebasing rewrites branch history, update your remote feature branch safely using `--force-with-lease`:
+
+```bash
+git push --force-with-lease
+```
+
+### 4. Squash when merging into `main`
+
+Only squash commits once the feature is complete and ready to be merged into `main`:
+
+- **Via Pull Request:** Select the **Squash and merge** option.
+- **Via CLI:**
+  ```bash
+  git checkout main
+  git merge --squash <feature-branch>
+  git commit -m "feat: add concise description of feature"
+  ```
+
+---
+
+## Collaborating on a Shared Feature Branch
+
+If another developer commits changes to a feature branch you are also working on:
+
+1. **Pull their changes using `--rebase`:**
+   ```bash
+   git pull --rebase
+   git push
+   ```
+   This places their commits first and replays any unpushed local commits you have on top without creating an extra merge commit.
+2. **Avoid rebasing onto `main` without coordinating:**
+   Do not run `git rebase main` and `git push --force-with-lease` while actively sharing a branch, as rewriting history will disrupt your teammate's local copy. Instead, either coordinate a quick pause before rebasing onto `main`, or use `git merge main` and let the final PR **Squash and merge** clean up the history.
+
+---
+
+## Working with Multiple Feature Branches
+
+### Scenario 1: Independent Feature Branches
+
+If `feature-1` and `feature-2` both branch off `main` and do not depend on each other, follow the standard workflow:
+
+1. Squash-merge `feature-1` into `main`.
+2. Update your local `main` branch:
+   ```bash
+   git checkout main
+   git pull --ff-only
+   ```
+3. Rebase `feature-2` onto the updated `main`:
+   ```bash
+   git checkout feature-2
+   git rebase main
+   git push --force-with-lease
+   ```
+
+### Scenario 2: `feature-2` Needs Code from `feature-1`
+
+If both branches start from `main`, but `feature-2` needs changes from `feature-1` before `feature-1` is merged:
+
+1. **Sync `feature-2` with `feature-1` using rebase** (avoid `git pull` or `git merge`):
+   ```bash
+   git checkout feature-2
+   git rebase feature-1
+   ```
+2. **Once `feature-1` is squash-merged into `main`**, update `main` and use `--onto` so Git only replays `feature-2`'s commits onto `main` (skipping `feature-1`'s old commits to avoid duplicate conflicts):
+   ```bash
+   git checkout main
+   git pull --ff-only
+
+   git checkout feature-2
+   git rebase --onto main feature-1
+   git push --force-with-lease
+   ```
+
+---
+
+## Recommended Git Configuration
+
+Run these commands once to set helpful defaults for this workflow:
+
+```bash
+# Default to fast-forward only when running `git pull`
+git config --global pull.ff only
+
+# Remember how you resolved conflicts so Git can auto-resolve them if they reappear
+git config --global rerere.enabled true
+
+# Automatically clean up stale remote-tracking branches on fetch/pull
+git config --global fetch.prune true
+```
+
+---
+
+## Emergency Undo / Safety Net
+
+If a rebase goes wrong, you can always recover cleanly:
+
+- **Cancel an in-progress rebase:** Returns your branch to its exact state before you started rebasing.
+  ```bash
+  git rebase --abort
+  ```
+- **Undo a completed rebase:** If you finished a rebase and realized something broke, check your local history log (`reflog`) and reset back to the state right before the rebase started:
+  ```bash
+  git reflog
+  # Find the entry right before "rebase (start)", e.g., HEAD@{2}, then run:
+  git reset --hard HEAD@{2}
+  ```
 
 ---
