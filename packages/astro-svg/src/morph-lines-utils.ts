@@ -98,9 +98,9 @@ export function orientLine(to: LineSegment, from: LineSegment): LineSegment {
  * @return An array where result[row] is the column assigned to that row.
  *
  * @note
- * This implementation is based on the Jonker–Volgenant shortest augmenting path formulation algorithm, which is an
- * efficient method for solving the assignment problem. The algorithm works by iteratively improving the assignment
- * until the optimal solution is found.
+ * This implementation is based on the Jonker–Volgenant (LAPVJ) shortest augmenting path formulation algorithm,
+ * which is an efficient method for solving the assignment problem. The algorithm works by iteratively improving the
+ * assignment until the optimal solution is found.
  * It uses a combination of techniques such as the Hungarian method and the shortest augmenting path algorithm to
  * achieve this, and should be well suited for morphing line segments with a small number, 32 to 64 segments.
  * The Hungarian algorithm should solve n = 20 in < 0.05 ms (8,000 operations).
