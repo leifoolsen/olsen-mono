@@ -169,7 +169,7 @@ html {
 
 /* --- A elements that don't have a class get default styles --- */
 :where(a:not([class])) {
-  color: var(--accent-color);
+  color: currentColor;
   text-decoration-skip-ink: auto;
   text-decoration: underline;
   text-decoration-style: solid;
