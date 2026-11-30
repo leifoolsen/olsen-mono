@@ -1,5 +1,11 @@
 # @olsen-mono/astro-svg
 
+## 0.0.14
+
+### Patch Changes
+
+- 67caa9e: Test changeset automerge
+
 ## 0.0.13
 
 ### Patch Changes
