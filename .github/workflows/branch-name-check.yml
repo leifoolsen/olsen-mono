@@ -18,7 +18,7 @@ jobs:
         env:
           BRANCH_NAME: ${{ github.head_ref }}
         run: |
-          PATTERN="^((feat|fix|hotfix|refactor|docs|chore|test)/[a-z0-9]+(-[a-z0-9]+)*|dependabot/.*|renovate/.*)$"
+          PATTERN="^((feat|fix|hotfix|refactor|docs|chore|test)/[a-z0-9]+(-[a-z0-9]+)*|changeset-release/main|dependabot/.*|renovate/.*)$"
           if [[ ! "$BRANCH_NAME" =~ $PATTERN ]]; then
             echo "❌ Invalid branch name: '$BRANCH_NAME'"
             echo "Branch names must match: <type>/<short-kebab-case-description>"
