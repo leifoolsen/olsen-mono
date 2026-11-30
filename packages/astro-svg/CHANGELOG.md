@@ -1,5 +1,11 @@
 # @olsen-mono/astro-svg
 
+## 0.0.14
+
+### Patch Changes
+
+- 36e21c3: morph-lines-utils.ts: Small doc update for bestAssignment function.
+
 ## 0.0.13
 
 ### Patch Changes
