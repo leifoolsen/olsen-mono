@@ -1,5 +1,11 @@
 # @olsen-mono/tooling
 
+## 0.0.18
+
+### Patch Changes
+
+- 39f413e: Text link color should use color:currentColor
+
 ## 0.0.17
 
 ### Patch Changes

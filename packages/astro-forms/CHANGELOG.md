@@ -1,5 +1,11 @@
 # @olsen-mono/astro-forms
 
+## 0.0.14
+
+### Patch Changes
+
+- 39f413e: Text link color should use color:currentColor
+
 ## 0.0.13
 
 ### Patch Changes

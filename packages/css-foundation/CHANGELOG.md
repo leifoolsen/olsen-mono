@@ -1,5 +1,11 @@
 # @olsen-mono/css-foundation
 
+## 0.0.24
+
+### Patch Changes
+
+- 39f413e: Text link color should use color:currentColor
+
 ## 0.0.23
 
 ### Patch Changes
