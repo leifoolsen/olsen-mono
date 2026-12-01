@@ -120,6 +120,13 @@ describe('morph-lines-utils', () => {
       const result = bestAssignment(cost);
       expect(result).toEqual(Array.from({ length: size }, (_, row) => (row + 3) % size));
     });
+
+    it.each([
+      { label: 'infinite costs', cost: [[Number.POSITIVE_INFINITY]] },
+      { label: 'NaN costs', cost: [[Number.NaN]] },
+    ])('throws when no finite assignment exists for $label', ({ cost }) => {
+      expect(() => bestAssignment(cost)).toThrow('Cannot match line segments: no finite assignment exists.');
+    });
   });
 
   describe('matchLines', () => {

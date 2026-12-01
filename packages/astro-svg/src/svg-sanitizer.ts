@@ -137,9 +137,15 @@ const SVG_ALLOWED_STYLE_PROPERTIES = [
   'width',
 ];
 
+const LOCAL_CSS_URL_VALUE = /^\s*url\(\s*(['"]?)#[A-Za-z0-9_.:-]+\1\s*\)\s*$/i;
+
 // sanitize-html expects allowedStyles[tagName][propertyName] = [RegExp, ...].
 const SVG_ALLOWED_STYLES: Record<string, Record<string, RegExp[]>> = {
-  '*': Object.fromEntries(SVG_ALLOWED_STYLE_PROPERTIES.map((property) => [property, [SAFE_CSS_VALUE]])),
+  '*': {
+    ...Object.fromEntries(SVG_ALLOWED_STYLE_PROPERTIES.map((property) => [property, [SAFE_CSS_VALUE]])),
+    fill: [SAFE_CSS_VALUE, LOCAL_CSS_URL_VALUE],
+    stroke: [SAFE_CSS_VALUE, LOCAL_CSS_URL_VALUE],
+  },
 };
 
 const isLocalFragment = (value: string): boolean => /^#[A-Za-z0-9_.:-]+$/.test(value.trim());
@@ -149,8 +155,10 @@ const isLocalFragment = (value: string): boolean => /^#[A-Za-z0-9_.:-]+$/.test(v
  * reference intentionally supported is a same-document fragment on <use>. Presentation attributes that can
  * contain url(...) are separately restricted to local fragments.
  */
-export const sanitizeSvg = (svg: string): string => {
+export const sanitizeSvg = (svg: string, managedRootAttributes: readonly string[] = []): string => {
   if (!svg) return svg;
+
+  const managedAttributes = new Set(managedRootAttributes.map((attribute) => attribute.toLowerCase()));
 
   return sanitizeHtml(svg, {
     allowedTags: SVG_ALLOWED_TAGS,
@@ -173,6 +181,11 @@ export const sanitizeSvg = (svg: string): string => {
         for (const [attributeName, value] of Object.entries(attribs)) {
           const normalizedName = attributeName.toLowerCase();
 
+          if (tagName.toLowerCase() === 'svg' && managedAttributes.has(normalizedName)) {
+            delete attribs[attributeName];
+            continue;
+          }
+
           // Event handlers are never part of the SVG API, regardless of casing.
           if (normalizedName.startsWith('on')) {
             delete attribs[attributeName];
@@ -187,8 +200,12 @@ export const sanitizeSvg = (svg: string): string => {
 
           // SVG presentation attributes can trigger resource loads through url(...). Permit local paint-server
           // references only; reject malformed, escaped, or external forms.
-          if (['fill', 'stroke', 'clip-path', 'mask'].includes(normalizedName) && /url\s*\(/i.test(value)) {
-            if (!isLocalUrlReference(value)) delete attribs[attributeName];
+          if (
+            ['fill', 'stroke', 'clip-path', 'mask', 'marker-start', 'marker-mid', 'marker-end'].includes(normalizedName)
+          ) {
+            if (/\\|\/\*/.test(value) || (/url\s*\(/i.test(value) && !isLocalUrlReference(value))) {
+              delete attribs[attributeName];
+            }
           }
 
           if (normalizedName === 'style' && isDangerousStyle(value)) {

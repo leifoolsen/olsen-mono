@@ -139,6 +139,10 @@ export function bestAssignment(cost: number[][]): number[] {
         }
       }
 
+      if (!Number.isFinite(delta)) {
+        throw new Error('Cannot match line segments: no finite assignment exists.');
+      }
+
       for (let j = 0; j <= n; j++) {
         if (used[j]) {
           const pj = p[j] ?? 0;

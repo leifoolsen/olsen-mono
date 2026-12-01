@@ -27,6 +27,7 @@
     },
     "test-coverage": {
       "dependsOn": ["^compile", "compile"],
+      "cache": false,
       "inputs": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.astro", "src/**/*.css", "!src/**/*.css.d.ts"]
     },
     "build": {
