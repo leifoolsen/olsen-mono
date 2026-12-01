@@ -1,5 +1,14 @@
 # astro-htmx
 
+## 0.0.27
+
+### Patch Changes
+
+- 39f413e: Text link color should use color:currentColor
+- Updated dependencies [39f413e]
+  - @olsen-mono/astro-forms@0.0.14
+  - @olsen-mono/css-foundation@0.0.24
+
 ## 0.0.26
 
 ### Patch Changes
