@@ -1,0 +1,9 @@
+BRANCH=$(git rev-parse --abbrev-ref HEAD)
+
+if [ "$BRANCH" = "main" ]; then
+  echo "❌ Direct commits to 'main' are blocked. Create or switch to a feature branch first (e.g., feat/my-feature)."
+  exit 1
+fi
+
+pnpm --filter=@olsen-mono/css-to-dts run compile
+pnpm exec biome check --staged --no-errors-on-unmatched
