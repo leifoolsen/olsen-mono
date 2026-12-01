@@ -27,7 +27,18 @@ if (!label && Astro.slots.has('label')) {
 ---
 
 <InputGroup layout={labelPosition} class={className}>
-  {hasLabel && label ? <Label for={id}>{label}</Label> : labelContent && <Fragment set:html={labelContent} />}
+  {hasLabel && label ? (
+    <Label for={id}>{label}</Label>
+  ) : (
+    labelContent &&
+    (/<label\b/i.test(labelContent) ? (
+      <Fragment set:html={labelContent} />
+    ) : (
+      <Label for={id}>
+        <Fragment set:html={labelContent} />
+      </Label>
+    ))
+  )}
 
   <InputControl>
     <input type={type} class="form-radio-input" id={id} {...rest} />

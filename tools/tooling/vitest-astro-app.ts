@@ -30,9 +30,7 @@ export function createVitestAstroAppConfig(options: Options = {}) {
             ...baseConfig.test,
             name: 'node',
             environment: 'node',
-            include: options.nodeExcludePath
-              ? [`${options.nodeExcludePath.replace('/**', '')}/**/*.test.ts`]
-              : ['src/**/*.test.ts'],
+            exclude: apiExclude,
           },
         }),
       ],
