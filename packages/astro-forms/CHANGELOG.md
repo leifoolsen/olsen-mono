@@ -1,5 +1,12 @@
 # @olsen-mono/astro-forms
 
+## 0.0.15
+
+### Patch Changes
+
+- Updated dependencies [e019f9b]
+  - @olsen-mono/astro-svg@0.0.15
+
 ## 0.0.14
 
 ### Patch Changes

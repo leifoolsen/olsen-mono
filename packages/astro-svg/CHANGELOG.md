@@ -1,5 +1,11 @@
 # @olsen-mono/astro-svg
 
+## 0.0.15
+
+### Patch Changes
+
+- e019f9b: astro-svg: Code corrections after code review
+
 ## 0.0.14
 
 ### Patch Changes
