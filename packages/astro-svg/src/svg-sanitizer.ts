@@ -155,8 +155,10 @@ const isLocalFragment = (value: string): boolean => /^#[A-Za-z0-9_.:-]+$/.test(v
  * reference intentionally supported is a same-document fragment on <use>. Presentation attributes that can
  * contain url(...) are separately restricted to local fragments.
  */
-export const sanitizeSvg = (svg: string): string => {
+export const sanitizeSvg = (svg: string, managedRootAttributes: readonly string[] = []): string => {
   if (!svg) return svg;
+
+  const managedAttributes = new Set(managedRootAttributes.map((attribute) => attribute.toLowerCase()));
 
   return sanitizeHtml(svg, {
     allowedTags: SVG_ALLOWED_TAGS,
@@ -178,6 +180,11 @@ export const sanitizeSvg = (svg: string): string => {
       '*': (tagName, attribs) => {
         for (const [attributeName, value] of Object.entries(attribs)) {
           const normalizedName = attributeName.toLowerCase();
+
+          if (tagName.toLowerCase() === 'svg' && managedAttributes.has(normalizedName)) {
+            delete attribs[attributeName];
+            continue;
+          }
 
           // Event handlers are never part of the SVG API, regardless of casing.
           if (normalizedName.startsWith('on')) {

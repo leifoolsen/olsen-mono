@@ -12,7 +12,7 @@ describe('SvgIcon.astro', () => {
   describe('Basic rendering', () => {
     it('should render SVG with default width, height and stroke width', async () => {
       const RENDERED_SVG =
-        '<svg class="my-svg-icon" style="max-inline-size: unset;" height="1em" width="1em" stroke-width="2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>';
+        '<svg class="my-svg-icon" style="max-inline-size: unset;" height="1em" width="1em" stroke-width="2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>';
 
       const { container } = await renderAstro(SvgIcon, {
         class: 'my-svg-icon',
@@ -24,16 +24,17 @@ describe('SvgIcon.astro', () => {
       expect(svg).not.toBeNull();
 
       const renderedSvg = svg?.outerHTML;
-      expect(renderedSvg).toMatch(RENDERED_SVG);
 
+      expect(renderedSvg).toMatch(RENDERED_SVG);
       expect(svg?.getAttribute('class')).toBe('my-svg-icon');
       expect(svg?.getAttribute('height')).toBe('1em');
       expect(svg?.getAttribute('width')).toBe('1em');
       expect(svg?.getAttribute('stroke-width')).toBe('2');
       expect(svg?.getAttribute('aria-hidden')).toBe('true');
 
+      // It does not remove stroke-width form child elements
       const path = svg?.querySelector('path');
-      expect(path?.hasAttribute('stroke-width')).toBe(false);
+      expect(path?.hasAttribute('stroke-width')).toBe(true);
     });
   });
 
@@ -166,6 +167,16 @@ describe('SvgIcon.astro', () => {
 
       const svg = container.querySelector('svg');
       expect(svg?.getAttribute('stroke-width')).toBe('3px');
+    });
+
+    it('stroke-width on child elemts is as is', async () => {
+      const { container } = await renderAstro(SvgIcon, {
+        getSvgData: () => ({ rawSvg: RAW_SVG }),
+      });
+
+      const svg = container.querySelector('svg');
+      const path = svg?.querySelector('path');
+      expect(path?.getAttribute('stroke-width')).toBe('4');
     });
   });
 
@@ -410,6 +421,49 @@ describe('SvgIcon.astro', () => {
 
       const svg = container.querySelector('svg');
       expect(svg?.outerHTML).not.toContain('javascript:');
+    });
+
+    it('preserves managed attribute names on child elements', async () => {
+      const rawSvg = `
+    <svg
+      width="100"
+      height="100"
+      class="old-class"
+      style="opacity: 0.5"
+      role="presentation"
+      aria-hidden="true"
+      stroke-width="4"
+      viewBox="0 0 24 24"
+    >
+      <path
+        class="child-class"
+        style="fill: red"
+        role="button"
+        aria-hidden="false"
+        d="M0 0h24v24H0z"
+      />
+    </svg>
+  `;
+
+      const { container } = await renderAstro(SvgIcon, {
+        class: 'new-class',
+        style: { color: 'blue' },
+        getSvgData: () => ({ rawSvg }),
+      });
+
+      const svg = container.querySelector('svg');
+      const path = svg?.querySelector('path');
+
+      expect(svg?.getAttribute('class')).toBe('new-class');
+      expect(svg?.getAttribute('width')).toBe('1em');
+      expect(svg?.getAttribute('height')).toBe('1em');
+      expect(svg?.getAttribute('style')).toContain('color: blue');
+      expect(svg?.getAttribute('aria-hidden')).toBe('true');
+
+      expect(path?.getAttribute('class')).toBe('child-class');
+      expect(path?.getAttribute('role')).toBe('button');
+      expect(path?.getAttribute('aria-hidden')).toBe('false');
+      expect(path?.getAttribute('style')).toContain('fill:red');
     });
   });
 });
