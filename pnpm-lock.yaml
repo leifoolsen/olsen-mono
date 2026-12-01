@@ -218,16 +218,17 @@ importers:
         version: link:../../tools/css-to-dts
 
   packages/astro-forms:
-    devDependencies:
+    dependencies:
       '@olsen-mono/astro-svg':
         specifier: workspace:*
         version: link:../astro-svg
-      '@olsen-mono/astro-test-utils':
-        specifier: workspace:*
-        version: link:../astro-test-utils
       '@olsen-mono/core-utils':
         specifier: workspace:*
         version: link:../core-utils
+    devDependencies:
+      '@olsen-mono/astro-test-utils':
+        specifier: workspace:*
+        version: link:../astro-test-utils
       '@olsen-mono/css-to-dts':
         specifier: workspace:*
         version: link:../../tools/css-to-dts
