@@ -187,8 +187,12 @@ export const sanitizeSvg = (svg: string): string => {
 
           // SVG presentation attributes can trigger resource loads through url(...). Permit local paint-server
           // references only; reject malformed, escaped, or external forms.
-          if (['fill', 'stroke', 'clip-path', 'mask'].includes(normalizedName) && /url\s*\(/i.test(value)) {
-            if (!isLocalUrlReference(value)) delete attribs[attributeName];
+          if (
+            ['fill', 'stroke', 'clip-path', 'mask', 'marker-start', 'marker-mid', 'marker-end'].includes(normalizedName)
+          ) {
+            if (/\\|\/\*/.test(value) || (/url\s*\(/i.test(value) && !isLocalUrlReference(value))) {
+              delete attribs[attributeName];
+            }
           }
 
           if (normalizedName === 'style' && isDangerousStyle(value)) {
