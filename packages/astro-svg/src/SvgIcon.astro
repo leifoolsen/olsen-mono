@@ -46,13 +46,14 @@ if (ariaHiddenFinal !== undefined) {
   svgAttributes['aria-hidden'] = ariaHiddenFinal;
 }
 
+const stripManagedAttributes = (attrs: string): string =>
+  attrs.replace(
+    /(^|\s)(?:width|height|class|style|role|aria-hidden|stroke-width)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi,
+    '',
+  );
+
 /** Strip root-level attributes from <svg ...> that SvgIcon manages explicitly */
-const cleanedSvg = rawSvg
-  .replace(/\bstroke-width=(?:"[^"]*"|'[^']*')/gi, '')
-  .replace(/<svg\b([^>]*)>/i, (_, attrs: string) => {
-    const stripped = attrs.replace(/\b(?:width|height|class|style|role|aria-hidden)=(?:"[^"]*"|'[^']*')/gi, '').trim();
-    return stripped ? `<svg ${stripped}>` : '<svg>';
-  });
+const cleanedSvg = stripManagedAttributes(rawSvg);
 
 const sanitizedRawSvg = sanitizeSvg(cleanedSvg);
 
