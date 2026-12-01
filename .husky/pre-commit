@@ -5,5 +5,5 @@ if [ "$BRANCH" = "main" ]; then
   exit 1
 fi
 
-pnpm --filter=@olsen-mono/css-to-dts run compile
 pnpm exec biome check --staged --no-errors-on-unmatched
+pnpm --filter=@olsen-mono/css-to-dts run compile
