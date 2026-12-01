@@ -137,9 +137,15 @@ const SVG_ALLOWED_STYLE_PROPERTIES = [
   'width',
 ];
 
+const LOCAL_CSS_URL_VALUE = /^\s*url\(\s*(['"]?)#[A-Za-z0-9_.:-]+\1\s*\)\s*$/i;
+
 // sanitize-html expects allowedStyles[tagName][propertyName] = [RegExp, ...].
 const SVG_ALLOWED_STYLES: Record<string, Record<string, RegExp[]>> = {
-  '*': Object.fromEntries(SVG_ALLOWED_STYLE_PROPERTIES.map((property) => [property, [SAFE_CSS_VALUE]])),
+  '*': {
+    ...Object.fromEntries(SVG_ALLOWED_STYLE_PROPERTIES.map((property) => [property, [SAFE_CSS_VALUE]])),
+    fill: [SAFE_CSS_VALUE, LOCAL_CSS_URL_VALUE],
+    stroke: [SAFE_CSS_VALUE, LOCAL_CSS_URL_VALUE],
+  },
 };
 
 const isLocalFragment = (value: string): boolean => /^#[A-Za-z0-9_.:-]+$/.test(value.trim());
