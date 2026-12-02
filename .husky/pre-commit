@@ -1,3 +1,5 @@
+set -e
+
 BRANCH=$(git rev-parse --abbrev-ref HEAD)
 
 if [ "$BRANCH" = "main" ]; then
@@ -6,4 +8,4 @@ if [ "$BRANCH" = "main" ]; then
 fi
 
 pnpm exec biome check --staged --no-errors-on-unmatched
-pnpm --filter=@olsen-mono/css-to-dts run compile
+
