@@ -377,6 +377,15 @@ import ToggleSwitch from '@olsen-mono/astro-forms/ToggleSwitch.astro';
           </optgroup>
           <Fragment slot="error-message">The input is not valid.</Fragment>
         </SelectInput>
+
+        <SelectInput id="select_styled_required_invalid" invalid required label="Select Required Invalid">
+          <optgroup label="Option Group">
+            <option>Option One</option>
+            <option>Option Two</option>
+            <option>Option Three</option>
+          </optgroup>
+          <Fragment slot="error-message">The input is not valid.</Fragment>
+        </SelectInput>
       </Fieldset>
 
       <Fieldset id="designsystem__listboxes" bordered style="min-width: 50ch;" data-variant="primary" data-shade="500">

@@ -112,8 +112,12 @@
       color: var(--normal-text);
     }
 
-    /* TODO: Add selector for <select> */
-    &:has(:required:placeholder-shown, [type="checkbox"]:required:not(:checked)) {
+    &:has(
+        :required:placeholder-shown,
+        [type="checkbox"]:required:not(:checked),
+        select:required option[value=""]:checked
+      ),
+    &:has(select:required):not(:has(select option:checked)) {
       & > label::after {
         content: "*";
         transform: scale(1.3) translateY(20%);
