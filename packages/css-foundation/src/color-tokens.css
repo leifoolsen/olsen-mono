@@ -1,62 +1,6 @@
 /* --- packages/css-foundation/src/color-tokens.css --- */
-
-@property --contrast {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: white;
-}
-
-@function --get-contrast(--surface <color>) returns <color> {
-  /* Contrast Formulas */
-  /*result: oklch(from var(--swatch-color) clamp(0, (l / var(--l-threshold, 0.623) - 1) * -infinity, 1) 0 h);*/
-  /*result: oklch(from var(--surface) calc((1 - sign(l - 0.72)) * 100%) 0 0deg);*/
-  /*result: oklch(from var(--swatch-color) round(1.21 - l) 0 0deg);*/
-  result: contrast-color(var(--surface));
-}
-
-@function --get-adaptive-text(--base-color <color>, --surface <color>) returns <color> {
-  --contrast: --get-contrast(var(--surface));
-  --dir: if(style(--contrast: white): 1; else: -1);
-  --shift: if(style(--contrast: white): 0.06; else: 0.22);
-  --mix: if(style(--contrast: white): 85%; else: 75%);
-
-  result: color-mix(
-    in oklch,
-    oklch(from var(--base-color) clamp(0, calc(l + (var(--dir) * var(--shift))), 0.96) c h / 95%) var(--mix),
-    var(--contrast)
-  );
-}
-
-@function --get-branded-text(--surface <color>) returns <color> {
-  --contrast: --get-contrast(var(--surface));
-  --dir: if(style(--contrast: white): 1; else: -1);
-  --shift: if(style(--contrast: white): 0.65; else: 0.44);
-  --mix: if(style(--contrast: white): 75%; else: 80%);
-
-  result: color-mix(
-    in oklch,
-    oklch(from var(--surface) clamp(0, calc(l + (var(--dir) * var(--shift))), 0.96) c h / 95%) var(--mix),
-    var(--contrast)
-  );
-}
-
 :root {
   color-scheme: light dark;
-
-  /*
-  --l-threshold:
-  Lightness value above which black text is guaranteed to be readable regardless of the chroma and hue,
-  and below which white text is guaranteed to be readable regardless of the chroma and hue.
-    - If passing WCAG is a requirement, the highest threshold we can use is 62.3%.
-    - If actual readability is our only concern, we can safely ignore WCAG and pick a threshold somewhere
-      between 68.7% and 71.6%, e.g. 70%
-
-    See: https://css-tricks.com/approximating-contrast-color-with-other-css-features/
-    See: https://daverupert.com/2026/01/contrast-color-with-custom-design-tokens/
-    See: https://daverupert.com/2026/01/algorithmic-hover-states-with-contrast-color/
-    See: https://lea.verou.me/blog/2024/contrast-color/
-*/
-  --l-threshold: 0.56;
 
   /* --- Base Colors --- */
   --lightness-white-black-light: 1;
@@ -173,7 +117,6 @@
 
 [data-variant="tertiary"] {
   --shade-500: var(--tertiary-500);
-  --l-threshold: 0.58;
 }
 
 [data-variant="success"] {
@@ -216,13 +159,13 @@
   --shade-400: oklch(from var(--shade-500) calc(l + (0.985 - l) * 0.22) calc(c * 0.88) h);
 
   /* Dark shades */
-  --shade-600: oklch(from var(--shade-500) calc(l - (l - 0.14) * 0.22) calc(c * 0.82) h);
-  --shade-700: oklch(from var(--shade-500) calc(l - (l - 0.14) * 0.42) calc(c * 0.78) h);
-  --shade-800: oklch(from var(--shade-500) calc(l - (l - 0.14) * 0.62) calc(c * 0.58) h);
+  --shade-600: oklch(from var(--shade-500) calc(l - (l - 0.21) * 0.2) calc(c * 0.88) h);
+  --shade-700: oklch(from var(--shade-500) calc(l - (l - 0.21) * 0.38) calc(c * 0.8) h);
+  --shade-800: oklch(from var(--shade-500) calc(l - (l - 0.21) * 0.56) calc(c * 0.68) h);
 
   /* Darkest shade, often used for high-contrast text or dark mode surfaces */
-  --shade-900: oklch(from var(--shade-500) calc(l - (l - 0.14) * 0.8) calc(c * 0.38) h);
-  --shade-950: oklch(from var(--shade-500) calc(l - (l - 0.14) * 0.92) calc(c * 0.24) h);
+  --shade-900: oklch(from var(--shade-500) calc(l - (l - 0.21) * 0.74) calc(c * 0.52) h);
+  --shade-950: oklch(from var(--shade-500) calc(l - (l - 0.21) * 0.88) calc(c * 0.36) h);
 
   /* These 4 grades feature higher saturation and brightness, designed to draw attention to interactive elements like floating action buttons, switches, and links. */
   --shade-A100: oklch(from var(--shade-500) clamp(0.76, calc(l + 0.18), 0.86) calc(c * 1.15) h);
@@ -343,40 +286,38 @@
 body,
 [data-variant],
 [data-shade] {
-  /* raw-contrast:
-    See: https://css-tricks.com/approximating-contrast-color-with-other-css-features/
-    See: https://daverupert.com/2026/01/contrast-color-with-custom-design-tokens/
-    See: https://daverupert.com/2026/01/algorithmic-hover-states-with-contrast-color/
-    See: https://lea.verou.me/blog/2024/contrast-color/
+  /* Exact WCAG 2.1 tie-breaker where White (21:1) and Black (21:1) have equal contrast (~4.58:1)
+     See: https://lea.verou.me/blog/2024/contrast-color/ */
+  --_wcag-y-threshold: 0.17913;
 
-    --l-threshold: Lightness value above which black text is guaranteed to be readable regardless of the chroma and hue,
-                   and below which white text is guaranteed to be readable regardless of the chroma and hue.
-                   - If passing WCAG is a requirement, the highest threshold we can use is 62.3%.
-                   - If actual readability is our only concern, we can safely ignore WCAG and pick a threshold somewhere
-                     between 68.7% and 71.6%, e.g. 70%
-   */
+  /* Evaluates exact WCAG luminance in xyz-d65, then outputs clean OKLCH black/white */
+  --_y: max(0, sign(var(--_wcag-y-threshold) - y));
+  --_xyz-contrast: color(from var(--swatch-color) xyz-d65 calc(var(--_y) * 0.9505) var(--_y) calc(var(--_y) * 1.089));
 
-  /* Contrast Formulas */
-  /*--_raw-contrast: oklch(from var(--swatch-color) round(1.21 - l) 0 0deg);*/
-  /*--_raw-contrast: oklch(from var(--swatch-color) calc((1 - sign(l - 0.72)) * 100%) 0 0deg);*/
-  /*--_raw-contrast: contrast-color(var(--swatch-color));*/
-  --_raw-contrast: oklch(from var(--swatch-color) clamp(0, (l / var(--l-threshold, 0.52) - 1) * -infinity, 1) 0 h);
+  --raw-contrast: oklch(from var(--_xyz-contrast) round(l) 0 0);
 
-  --normal-text: oklch(from var(--_raw-contrast) l c h / 0.96);
-  --subtle-text: oklch(from var(--_raw-contrast) l c h / 0.74);
-  --muted-text: oklch(from var(--_raw-contrast) l c h / 0.66);
-  --border-color: oklch(from var(--_raw-contrast) l c h / 0.65);
-  --subtle-border-color: oklch(from var(--_raw-contrast) l c h / 0.5);
-  --muted-border-color: oklch(from var(--_raw-contrast) l c h / 0.35);
-  --error-text: color-mix(in oklch, var(--error-500) 75%, var(--_raw-contrast));
-  --warning-text: color-mix(in oklch, var(--warning-500) 80%, var(--_raw-contrast));
-  --success-text: color-mix(in oklch, var(--success-500) 95%, var(--_raw-contrast));
-  --info-text: color-mix(in oklch, var(--info-500) 75%, var(--_raw-contrast));
+  @supports (color: contrast-color(white)) {
+    --raw-contrast: contrast-color(var(--swatch-color));
+  }
+
+  --normal-text: oklch(from var(--raw-contrast) l c h / 0.98);
+  --subtle-text: oklch(from var(--raw-contrast) l c h / 0.74);
+  --muted-text: oklch(from var(--raw-contrast) l c h / 0.66);
+
+  /* Create dark-mode vibrant (L=0.84) and light-mode rich (L=0.38) versions via color-mix */
+  --error-text: color-mix(in oklch, oklch(from var(--error-500) 0.64 c h) 75%, var(--raw-contrast) 25%);
+  --warning-text: color-mix(in oklch, oklch(from var(--warning-500) 0.68 c h) 75%, var(--raw-contrast) 25%);
+  --success-text: color-mix(in oklch, oklch(from var(--success-500) 0.66 c h) 75%, var(--raw-contrast) 25%);
+  --info-text: color-mix(in oklch, oklch(from var(--info-500) 0.66 c h) 75%, var(--raw-contrast) 25%);
   --branded-text: color-mix(
     in oklch,
-    oklch(from var(--swatch-color) calc(l + (sign(l - 0.623) * -1 * 0.65)) calc(c * 1.8) h / 90%) 85%,
-    oklch(from var(--_raw-contrast) calc(l + (sign(l - 0.623) * -1 * 0.05)) c h)
+    oklch(from var(--swatch-color) 0.62 calc(c * 1.4) h) 60%,
+    var(--raw-contrast) 40%
   );
+
+  --border-color: oklch(from var(--raw-contrast) l c h / 0.65);
+  --subtle-border-color: oklch(from var(--raw-contrast) l c h / 0.5);
+  --muted-border-color: oklch(from var(--raw-contrast) l c h / 0.35);
 
   --input-background-color: color-mix(
     in oklch,
@@ -398,7 +339,7 @@ body,
 
   /* Shadows */
   --_shadow-base: oklch(from var(--swatch-color) calc(l + (sign(l - 0.623) * -1 * 0.15)) c h);
-  --_shadow-color: color-mix(in oklch, var(--_shadow-base) 75%, var(--_raw-contrast));
+  --_shadow-color: color-mix(in oklch, var(--_shadow-base) 75%, var(--raw-contrast));
   --shadow-xs: 0 1px 2px var(--_shadow-color);
   --shadow-s: 0 0 4px var(--_shadow-color), 0 0 8px oklch(from var(--_shadow-color) l c h / 60%);
   --shadow-m: 0 0 6px var(--_shadow-color), 0 0 16px oklch(from var(--_shadow-color) l c h / 60%);
@@ -411,21 +352,10 @@ body,
   --shadow-3xl:
     0 24px 36px oklch(from var(--_shadow-color) l c h / 10%), 0 48px 63px oklch(from var(--_shadow-color) l c h / 35%);
 
-  --inset-shadow-s: inset 0 0 0 1px color-mix(in oklch, var(--_raw-contrast) 50%, var(--swatch-color));
-  --inset-shadow-m: inset 0 0 0 2px color-mix(in oklch, var(--_raw-contrast) 50%, var(--swatch-color));
-  --inset-shadow-l: inset 0 0 0 3px color-mix(in oklch, var(--_raw-contrast) 50%, var(--swatch-color));
+  --inset-shadow-s: inset 0 0 0 1px color-mix(in oklch, var(--raw-contrast) 50%, var(--swatch-color));
+  --inset-shadow-m: inset 0 0 0 2px color-mix(in oklch, var(--raw-contrast) 50%, var(--swatch-color));
+  --inset-shadow-l: inset 0 0 0 3px color-mix(in oklch, var(--raw-contrast) 50%, var(--swatch-color));
   --shadow-none: none;
-
-  @supports (color: if(style(--a: 1): red; else: blue)) and
-    (color: contrast-color(white)) and
-    (color: --get-adaptive-text(red, white)) and
-    (color: --get-branded-text(white)) {
-    --error-text: --get-adaptive-text(var(--error-500), var(--swatch-color));
-    --warning-text: --get-adaptive-text(var(--warning-500), var(--swatch-color));
-    --success-text: --get-adaptive-text(var(--success-500), var(--swatch-color));
-    --info-text: --get-adaptive-text(var(--info-500), var(--swatch-color));
-    --branded-text: --get-branded-text(var(--swatch-color));
-  }
 }
 
 body,
