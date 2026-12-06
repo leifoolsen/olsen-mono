@@ -301,6 +301,19 @@ import ToggleSwitch from '@olsen-mono/astro-forms/ToggleSwitch.astro';
         <TextInput id="input__date_styled" type="date" value="1970-01-01" label="Date Input">
           <span slot="description">This is a description of the date input.</span>
         </TextInput>
+        <br />
+        <TextInput
+          id="input__text_inline_label"
+          placeholder="Enter Text"
+          value="Lorem Ipsum"
+          invalid
+          required
+          labelPosition="before"
+        >
+          <Label slot="label">Invalid Required Text Input</Label>
+          <span slot="error-message">The input is not valid.</span>
+          <span slot="description">This is a description of the invalid required text input.</span>
+        </TextInput>
       </Fieldset>
 
       <Fieldset id="forms__textareas_styled" bordered style="min-width: 50ch; max-width: 50ch;">

@@ -31,10 +31,11 @@ const {
 assertValidSlots(Astro.slots, ['error-message', 'label'], 'Checkbox');
 
 const hasLabel = !!label || Astro.slots.has('label');
-const hasErrorMessage =
-  (invalid ?? (ariaInvalid === true || ariaInvalid === 'true')) && Astro.slots.has('error-message');
+const rawInvalid = invalid ?? (ariaInvalid === true || ariaInvalid === 'true');
+const hasErrorMessage = rawInvalid && Astro.slots.has('error-message');
 const errorId = hasErrorMessage ? `${id}-error` : undefined;
-const describedByList = [errorId, ariaDescribedBy].filter(Boolean).join(' ');
+const descriptionId = Astro.slots.has('description') ? `${id}-description` : undefined;
+const describedByList = [errorId, descriptionId, ariaDescribedBy].filter(Boolean).join(' ');
 
 let labelContent = '';
 if (!label && Astro.slots.has('label')) {
@@ -51,6 +52,7 @@ if (!label && Astro.slots.has('label')) {
       aria-describedby={describedByList ?? undefined}
       aria-invalid={invalid ?? ariaInvalid ?? undefined}
       class="form-checkbox-input"
+      data-checkbox-input
       id={id}
       type="checkbox"
       {...rest}
@@ -63,3 +65,32 @@ if (!label && Astro.slots.has('label')) {
     </ErrorMessage>
   )}
 </InputGroup>
+
+<script>
+  import { clearFieldError } from './clear-field-error.ts';
+
+  function setupInputFields() {
+    const inputs = document.querySelectorAll('[data-checkbox-input]');
+
+    for (const input of inputs) {
+      if (
+        !(input instanceof HTMLInputElement) ||
+        input.hasAttribute('data-initialized') ||
+        input.getAttribute('type') !== 'checkbox'
+      ) {
+        continue;
+      }
+
+      input.setAttribute('data-initialized', 'true');
+
+      const inputControl = input.closest('.form-input-control');
+      if (!inputControl) continue;
+
+      input.addEventListener('input', clearFieldError);
+      input.addEventListener('change', clearFieldError);
+    }
+  }
+
+  setupInputFields();
+  document.addEventListener('astro:after-swap', setupInputFields);
+</script>

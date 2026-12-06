@@ -33,11 +33,10 @@ const {
 assertValidSlots(Astro.slots, ['description', 'error-message', 'label'], 'SelectInput');
 
 const hasLabel = !!label || Astro.slots.has('label');
-const hasErrorMessage =
-  (invalid ?? (ariaInvalid === true || ariaInvalid === 'true')) && Astro.slots.has('error-message');
-const hasDescriptionSlot = Astro.slots.has('description');
-const descriptionId = hasDescriptionSlot ? `${id}-description` : undefined;
+const rawInvalid = invalid ?? (ariaInvalid === true || ariaInvalid === 'true');
+const hasErrorMessage = rawInvalid && Astro.slots.has('error-message');
 const errorId = hasErrorMessage ? `${id}-error` : undefined;
+const descriptionId = Astro.slots.has('description') ? `${id}-description` : undefined;
 const describedByList = [errorId, descriptionId, ariaDescribedBy].filter(Boolean).join(' ');
 
 let labelContent = '';
@@ -52,8 +51,8 @@ if (!label && Astro.slots.has('label')) {
 
   <InputControl>
     <select
-      aria-invalid={invalid ?? ariaInvalid ?? undefined}
       aria-describedby={describedByList || undefined}
+      aria-invalid={hasErrorMessage ?? ariaInvalid ?? undefined}
       class="form-select-input"
       data-select-input
       id={id}
@@ -83,6 +82,8 @@ if (!label && Astro.slots.has('label')) {
 </InputGroup>
 
 <script>
+  import { clearFieldError } from './clear-field-error';
+
   function setupSelectFields() {
     const inputs = document.querySelectorAll('[data-select-input]');
 
@@ -90,11 +91,11 @@ if (!label && Astro.slots.has('label')) {
       if (!(input instanceof HTMLSelectElement) || input.hasAttribute('data-initialized')) continue;
       input.setAttribute('data-initialized', 'true');
 
-      const wrapper = input.closest('.form-input-control');
-      if (!wrapper) continue;
+      const inputControl = input.closest('.form-input-control');
+      if (!inputControl) continue;
 
-      const pickerIcon = wrapper.querySelector('[data-picker]');
-      const clearButton = wrapper.querySelector<HTMLButtonElement>('[data-clear]');
+      const pickerIcon = inputControl.querySelector('[data-picker]');
+      const clearButton = inputControl.querySelector<HTMLButtonElement>('[data-clear]');
 
       if (pickerIcon) {
         pickerIcon.addEventListener('click', () => {
@@ -113,6 +114,9 @@ if (!label && Astro.slots.has('label')) {
           input.dispatchEvent(new Event('change', { bubbles: true }));
         });
       }
+
+      input.addEventListener('input', clearFieldError);
+      input.addEventListener('change', clearFieldError);
     }
   }
 

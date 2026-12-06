@@ -31,17 +31,19 @@ const {
 assertValidSlots(Astro.slots, ['error-message', 'label'], 'TextArea');
 
 const hasLabel = !!label || Astro.slots.has('label');
-const hasErrorMessage =
-  (invalid ?? (ariaInvalid === true || ariaInvalid === 'true')) && Astro.slots.has('error-message');
+const rawInvalid = invalid ?? (ariaInvalid === true || ariaInvalid === 'true');
+const hasErrorMessage = rawInvalid && Astro.slots.has('error-message');
 const errorId = hasErrorMessage ? `${id}-error` : undefined;
-const textAreaValue = value ?? ((Astro.slots.has('default') ? await Astro.slots.render('default') : '') as string); // .trim();
-const describedByList = [errorId, ariaDescribedBy].filter(Boolean).join(' ');
+const descriptionId = Astro.slots.has('description') ? `${id}-description` : undefined;
+const describedByList = [errorId, descriptionId, ariaDescribedBy].filter(Boolean).join(' ');
 
 let labelContent = '';
 if (!label && Astro.slots.has('label')) {
   const slotContent = await Astro.slots.render('label');
   labelContent = injectForAttribute(slotContent, id);
 }
+
+const textAreaValue = value ?? ((Astro.slots.has('default') ? await Astro.slots.render('default') : '') as string); // .trim();
 ---
 
 <InputGroup layout={labelPosition} class={className}>
@@ -52,6 +54,7 @@ if (!label && Astro.slots.has('label')) {
       aria-describedby={describedByList || undefined}
       aria-invalid={invalid ?? ariaInvalid ?? undefined}
       class="form-textarea-input"
+      data-textarea-input
       id={id}
       {...rest}
     >{textAreaValue}</textarea>
@@ -63,6 +66,28 @@ if (!label && Astro.slots.has('label')) {
     </ErrorMessage>
   )}
 </InputGroup>
+
+<script>
+  import { clearFieldError } from './clear-field-error.ts';
+
+  function setupInputFields() {
+    const inputs = document.querySelectorAll('[data-textarea-input]');
+
+    for (const input of inputs) {
+      if (!(input instanceof HTMLTextAreaElement) || input.hasAttribute('data-initialized')) continue;
+      input.setAttribute('data-initialized', 'true');
+
+      const inputControl = input.closest('.form-input-control');
+      if (!inputControl) continue;
+
+      input.addEventListener('input', clearFieldError);
+      input.addEventListener('change', clearFieldError);
+    }
+  }
+
+  setupInputFields();
+  document.addEventListener('astro:after-swap', setupInputFields);
+</script>
 
 <style>
   @import './forms-tokens.css' layer(components);

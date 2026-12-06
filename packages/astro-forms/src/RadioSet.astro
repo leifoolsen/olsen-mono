@@ -35,8 +35,8 @@ const {
 assertValidSlots(Astro.slots, ['error-message', 'legend'], 'RadioGroup');
 
 const hasLegend = !!legend || Astro.slots.has('legend');
-const hasErrorMessage =
-  (invalid ?? (ariaInvalid === true || ariaInvalid === 'true')) && Astro.slots.has('error-message');
+const rawInvalid = invalid ?? (ariaInvalid === true || ariaInvalid === 'true');
+const hasErrorMessage = rawInvalid && Astro.slots.has('error-message');
 
 let legendContent = '';
 if (!legend && Astro.slots.has('legend')) {
@@ -56,6 +56,7 @@ if (!legend && Astro.slots.has('legend')) {
 >
   {legendPosition === 'before' ? (
     <div class="form-radio-set-inline-wrapper">
+      <!-- NOTE: This is not a valid markup! legend MUST be a direct descendant of fieldset -->
       {hasLegend && legend ? (
         <LegendLabel>{legend}</LegendLabel>
       ) : (
@@ -96,11 +97,38 @@ if (!legend && Astro.slots.has('legend')) {
 </fieldset>
 
 <script>
+  function clearFiedldsetError(event: Event) {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+
+    const radioSet = target.closest('.form-radio-set');
+    if (!(radioSet instanceof HTMLElement) || radioSet.getAttribute('aria-invalid') !== 'true') return;
+
+    radioSet.removeAttribute('aria-invalid');
+
+    const alert = radioSet.querySelector<HTMLElement>('[role="alert"]');
+    if (!alert) return;
+
+    alert.hidden = true;
+
+    if (alert.id) {
+      const remainingIds = (radioSet.getAttribute('aria-describedby') || '')
+        .split(/\s+/)
+        .filter((id) => id && id !== alert.id);
+
+      if (remainingIds.length > 0) {
+        radioSet.setAttribute('aria-describedby', remainingIds.join(' '));
+      } else {
+        radioSet.removeAttribute('aria-describedby');
+      }
+    }
+  }
+
   function setupRadioSets() {
     const radioSets = document.querySelectorAll('[data-radio-set] ');
 
     for (const radioSet of radioSets) {
-      if (!(radioSet instanceof HTMLFieldSetElement)) continue;
+      if (!(radioSet instanceof HTMLFieldSetElement) || radioSet.hasAttribute('data-initialized')) continue;
 
       const optionsContainer = radioSet.querySelector('.form-radio-set-options');
       if (!optionsContainer) continue;
@@ -111,7 +139,7 @@ if (!legend && Astro.slots.has('legend')) {
       const radioButtons = optionsContainer.querySelectorAll('input[type="radio"]');
 
       for (const radioButton of radioButtons) {
-        if (!(radioButton instanceof HTMLInputElement)) continue;
+        if (!(radioButton instanceof HTMLInputElement) || radioButton.getAttribute('type') !== 'radio') continue;
 
         if (groupName) radioButton.name = groupName;
 
@@ -132,6 +160,9 @@ if (!legend && Astro.slots.has('legend')) {
           radioButton.checked = true;
         }
       }
+
+      radioSet.addEventListener('input', clearFiedldsetError);
+      radioSet.addEventListener('change', clearFiedldsetError);
 
       radioSet.setAttribute('data-initialized', 'true');
     }
