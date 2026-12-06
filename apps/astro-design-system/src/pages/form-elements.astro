@@ -256,7 +256,7 @@ import ToggleSwitch from '@olsen-mono/astro-forms/ToggleSwitch.astro';
       <Fieldset id="forms__inputs_styled" bordered style="min-width: 50ch;">
         <legend>Input fields</legend>
 
-        <TextInput id="input__text_styled" placeholder="Enter Text" label="Text Input">
+        <TextInput id="input__text_styled" placeholder="Enter Text" label="Text Input" invalid>
           <span slot="description">This is a description of the input.</span>
         </TextInput>
         <TextInput id="input__number_styled" type="number" placeholder="Enter Number">
@@ -835,6 +835,7 @@ import ToggleSwitch from '@olsen-mono/astro-forms/ToggleSwitch.astro';
             console.log('#combobox3:', e.detail);
           });
         </script>
+
         <Combobox id="combobox4" placeholder="Select a bird..." label="Select only" readonly>
           <span slot="description">Description of the select only</span>
 
@@ -894,6 +895,35 @@ import ToggleSwitch from '@olsen-mono/astro-forms/ToggleSwitch.astro';
               </ListboxOption>
             </ListboxGroup>
           </Listbox>
+        </Combobox>
+
+        <Combobox id="combobox6" placeholder="Select a bird..." label="Invalid combobox" invalid>
+          <Listbox id="combobox6-options" slot="options">
+            <ListboxGroup>
+              <ListboxOption id="cb6-option-1" name="bird" value="falcon" aria-selected="true">
+                Falcon
+              </ListboxOption>
+              <ListboxOption id="cb6--option-2" disabled name="bird" value="winged-horse">
+                Winged Horse
+              </ListboxOption>
+              <ListboxOption id="cb6--option-3" name="bird" value="owl">
+                Owl
+              </ListboxOption>
+              <ListboxOption id="cb6--option-4" name="bird" value="sparrow">
+                Sparrow
+              </ListboxOption>
+              <ListboxOption id="cb6--option-5" name="bird" value="mallard">
+                Mallard
+              </ListboxOption>
+              <ListboxOption id="cb6--option-6" name="bird" value="vulture">
+                Vulture
+              </ListboxOption>
+              <ListboxOption id="cb6--option-7" name="bird" value="penguin">
+                Penguin
+              </ListboxOption>
+            </ListboxGroup>
+          </Listbox>
+          <span slot="error-message">The selection is not valid.</span>
         </Combobox>
       </Fieldset>
     </div>

@@ -32,7 +32,8 @@ assertValidSlots(Astro.slots, ['error-message', 'label'], 'Checkbox');
 
 const hasLabel = !!label || Astro.slots.has('label');
 const rawInvalid = invalid ?? (ariaInvalid === true || ariaInvalid === 'true');
-const hasErrorMessage = rawInvalid && Astro.slots.has('error-message');
+const errorMessageContent = Astro.slots.has('error-message') ? (await Astro.slots.render('error-message')).trim() : '';
+const hasErrorMessage = rawInvalid && errorMessageContent.length > 0;
 const errorId = hasErrorMessage ? `${id}-error` : undefined;
 const descriptionId = Astro.slots.has('description') ? `${id}-description` : undefined;
 const describedByList = [errorId, descriptionId, ariaDescribedBy].filter(Boolean).join(' ');
@@ -50,7 +51,7 @@ if (!label && Astro.slots.has('label')) {
   <InputControl>
     <input
       aria-describedby={describedByList ?? undefined}
-      aria-invalid={invalid ?? ariaInvalid ?? undefined}
+      aria-invalid={hasErrorMessage ? 'true' : undefined}
       class="form-checkbox-input"
       data-checkbox-input
       id={id}
@@ -61,7 +62,7 @@ if (!label && Astro.slots.has('label')) {
 
   {hasErrorMessage && (
     <ErrorMessage id={errorId}>
-      <slot name="error-message" />
+      <Fragment set:html={errorMessageContent} />
     </ErrorMessage>
   )}
 </InputGroup>

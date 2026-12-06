@@ -18,6 +18,7 @@ type Props = HTMLAttributes<'fieldset'> & {
 };
 
 const {
+  'aria-describedby': ariaDescribedBy,
   'aria-invalid': ariaInvalid,
   'aria-required': ariaRequired,
   class: className,
@@ -36,7 +37,10 @@ assertValidSlots(Astro.slots, ['error-message', 'legend'], 'RadioGroup');
 
 const hasLegend = !!legend || Astro.slots.has('legend');
 const rawInvalid = invalid ?? (ariaInvalid === true || ariaInvalid === 'true');
-const hasErrorMessage = rawInvalid && Astro.slots.has('error-message');
+const errorMessageContent = Astro.slots.has('error-message') ? (await Astro.slots.render('error-message')).trim() : '';
+const hasErrorMessage = rawInvalid && errorMessageContent.length > 0;
+const errorId = hasErrorMessage ? `${id}-error` : undefined;
+const describedByList = [errorId, ariaDescribedBy].filter(Boolean).join(' ');
 
 let legendContent = '';
 if (!legend && Astro.slots.has('legend')) {
@@ -45,12 +49,12 @@ if (!legend && Astro.slots.has('legend')) {
 ---
 
 <fieldset
-  aria-invalid={invalid ?? ariaInvalid ?? undefined}
+  aria-describedby={describedByList ?? undefined}
+  aria-invalid={hasErrorMessage ? 'true' : undefined}
   aria-required={required ?? ariaRequired ?? undefined}
+  class:list={['form-radio-set', `form-legend-${legendPosition}`, className]}
   data-radio-set
   id={id}
-  class:list={['form-radio-set', `form-legend-${legendPosition}`, className]}
-  aria-describedby={hasErrorMessage ? `${id}-error` : undefined}
   role="radiogroup"
   {...rest}
 >
@@ -90,8 +94,8 @@ if (!legend && Astro.slots.has('legend')) {
   )}
 
   {hasErrorMessage && (
-    <ErrorMessage id={`${id}-error`} style="display: block;">
-      <slot name="error-message" />
+    <ErrorMessage id={errorId} style="display: block;">
+      <Fragment set:html={errorMessageContent} />
     </ErrorMessage>
   )}
 </fieldset>

@@ -1,5 +1,6 @@
 // packages/astro-forms/src/combobox.ts
 import { match } from '@olsen-mono/core-utils';
+import { clearFieldError } from './clear-field-error.ts';
 import type { ComboboxChangeEventDetail, ListboxApi, ListboxChangeEventDetail, ListboxReadyDetail } from './types';
 
 export function createCombobox(input: HTMLInputElement) {
@@ -52,6 +53,8 @@ export function createCombobox(input: HTMLInputElement) {
       listboxApi?.deselectAll();
       listboxApi?.filter('');
 
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
       input.focus();
     });
   };
@@ -69,7 +72,8 @@ export function createCombobox(input: HTMLInputElement) {
       }
     });
 
-    input.addEventListener('input', () => {
+    input.addEventListener('input', (e) => {
+      clearFieldError(e);
       openPopover();
 
       if (input.value.trim() === '') {
@@ -199,6 +203,9 @@ export function createCombobox(input: HTMLInputElement) {
           detail: data,
         }),
       );
+
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
 
       if (!isMultiSelectable && data) {
         closePopover();

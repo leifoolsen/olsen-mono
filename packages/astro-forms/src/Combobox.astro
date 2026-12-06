@@ -41,7 +41,10 @@ const {
 assertValidSlots(Astro.slots, ['label', 'options', 'description', 'error-message'], 'Combobox');
 
 const hasLabel = !!label || Astro.slots.has('label');
-const errorId = (invalid ?? ariaInvalid === 'true') && Astro.slots.has('error-message') ? `${id}-error` : undefined;
+const rawInvalid = invalid ?? (ariaInvalid === true || ariaInvalid === 'true');
+const errorMessageContent = Astro.slots.has('error-message') ? (await Astro.slots.render('error-message')).trim() : '';
+const hasErrorMessage = rawInvalid && errorMessageContent.length > 0;
+const errorId = hasErrorMessage ? `${id}-error` : undefined;
 const descriptionId = Astro.slots.has('description') ? `${id}-description` : undefined;
 const describedByList = [errorId, descriptionId, ariaDescribedBy].filter(Boolean).join(' ');
 const hasOptionsSlot = Astro.slots.has('options');
@@ -64,7 +67,7 @@ if (!label && Astro.slots.has('label')) {
       aria-controls={resultsPopoverId}
       aria-describedby={describedByList ?? undefined}
       aria-expanded={ariaExpanded}
-      aria-invalid={invalid ?? ariaInvalid ?? undefined}
+      aria-invalid={hasErrorMessage ? 'true' : undefined}
       aria-multiselectable="false"
       autocomplete={autocomplete}
       class="form-combobox-input"
@@ -93,7 +96,7 @@ if (!label && Astro.slots.has('label')) {
 
   {errorId && (
     <ErrorMessage id={errorId}>
-      <slot name="error-message" />
+      <Fragment set:html={errorMessageContent} />
     </ErrorMessage>
   )}
 
