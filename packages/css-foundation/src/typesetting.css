@@ -234,18 +234,23 @@ html {
   [tabindex],
   [data-focus-ring]:not(:has(:is([type="checkbox"], [type="radio"])))
 ):is(:focus-visible, :has(:focus-visible)) {
-  outline: var(--outline-size) auto Highlight;
-  outline-offset: var(--outline-offset);
-  box-shadow: 0 0 12px 2px oklch(from Highlight l c h / 90%);
+  outline: var(--outline-offset) auto oklch(from AccentColor l c h / 90%);
+  outline-offset: var(--outline-size);
+
+  /* Subtle two-tone backing (65% raw-contrast) + tight ambient glow */
+  box-shadow:
+    0 0 0 var(--outline-size) var(--swatch-color),
+    0 0 0 calc(var(--outline-size) + var(--outline-offset)) oklch(from var(--raw-contrast) l c h / 65%),
+    0 0 6px 1px oklch(from AccentColor l c h / 45%);
+
   transition:
     border-color 0.2s,
     background-color 0.2s ease,
     outline-color 0.2s,
-    box-shadow 0.2s,
-    filter 0.2s;
+    box-shadow 0.2s;
 }
 
-/* Webkit / Safari */
+/* Webkit / Safari fallback */
 @supports (font: -apple-system-body) and (-webkit-appearance: none) {
   :where(
     button,
@@ -260,23 +265,22 @@ html {
     [tabindex],
     [data-focus-ring]:not(:has(:is([type="checkbox"], [type="radio"])))
   ):is(:focus-visible, :has(:focus-visible)) {
-    outline: var(--outline-size) auto -webkit-focus-ring-color;
-    filter: drop-shadow(0 0 4px oklch(from -webkit-focus-ring-color l c h / 85%));
+    outline-color: -webkit-focus-ring-color;
   }
 }
 
 /* ---
-  Reset focus ring inside input control, exclusive checkbox and radio.
+  Reset focus ring inside composite controls, exclusive checkbox and radio.
   Note: An input control is a container that takes control of focus management, e.g.
     <div data-focus-ring>
       <input /> <!-- This element vil not have it's own focus ring. -->
     </div>
 --- */
+
 :where([data-focus-ring]) {
   & :is(input:not(:is([type="checkbox"], [type="radio"])), select, textarea, button):focus-visible {
     outline: none;
     box-shadow: none;
-    filter: none;
   }
 }
 
