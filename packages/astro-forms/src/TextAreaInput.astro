@@ -53,7 +53,7 @@ const textAreaValue = value ?? ((Astro.slots.has('default') ? await Astro.slots.
   <InputControl>
     <textarea
       aria-describedby={describedByList || undefined}
-      aria-invalid={hasErrorMessage ?? ariaInvalid ?? undefined}
+      aria-invalid={hasErrorMessage ? 'true' : undefined}
       class="form-textarea-input"
       data-textarea-input
       id={id}
