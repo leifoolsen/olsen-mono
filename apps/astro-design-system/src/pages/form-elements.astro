@@ -256,7 +256,7 @@ import ToggleSwitch from '@olsen-mono/astro-forms/ToggleSwitch.astro';
       <Fieldset id="forms__inputs_styled" bordered style="min-width: 50ch;">
         <legend>Input fields</legend>
 
-        <TextInput id="input__text_styled" placeholder="Enter Text" label="Text Input">
+        <TextInput id="input__text_styled" placeholder="Enter Text" label="Text Input" invalid>
           <span slot="description">This is a description of the input.</span>
         </TextInput>
         <TextInput id="input__number_styled" type="number" placeholder="Enter Number">
@@ -300,6 +300,19 @@ import ToggleSwitch from '@olsen-mono/astro-forms/ToggleSwitch.astro';
         </TextInput>
         <TextInput id="input__date_styled" type="date" value="1970-01-01" label="Date Input">
           <span slot="description">This is a description of the date input.</span>
+        </TextInput>
+        <br />
+        <TextInput
+          id="input__text_inline_label"
+          placeholder="Enter Text"
+          value="Lorem Ipsum"
+          invalid
+          required
+          labelPosition="before"
+        >
+          <Label slot="label">Invalid Required Text Input</Label>
+          <span slot="error-message">The input is not valid.</span>
+          <span slot="description">This is a description of the invalid required text input.</span>
         </TextInput>
       </Fieldset>
 
@@ -370,6 +383,15 @@ import ToggleSwitch from '@olsen-mono/astro-forms/ToggleSwitch.astro';
         </SelectInput>
 
         <SelectInput id="select_styled_invalid" invalid label="Select Invalid">
+          <optgroup label="Option Group">
+            <option>Option One</option>
+            <option>Option Two</option>
+            <option>Option Three</option>
+          </optgroup>
+          <Fragment slot="error-message">The input is not valid.</Fragment>
+        </SelectInput>
+
+        <SelectInput id="select_styled_required_invalid" invalid required label="Select Required Invalid">
           <optgroup label="Option Group">
             <option>Option One</option>
             <option>Option Two</option>
@@ -813,6 +835,7 @@ import ToggleSwitch from '@olsen-mono/astro-forms/ToggleSwitch.astro';
             console.log('#combobox3:', e.detail);
           });
         </script>
+
         <Combobox id="combobox4" placeholder="Select a bird..." label="Select only" readonly>
           <span slot="description">Description of the select only</span>
 
@@ -872,6 +895,35 @@ import ToggleSwitch from '@olsen-mono/astro-forms/ToggleSwitch.astro';
               </ListboxOption>
             </ListboxGroup>
           </Listbox>
+        </Combobox>
+
+        <Combobox id="combobox6" placeholder="Select a bird..." label="Invalid combobox" invalid>
+          <Listbox id="combobox6-options" slot="options">
+            <ListboxGroup>
+              <ListboxOption id="cb6-option-1" name="bird" value="falcon" aria-selected="true">
+                Falcon
+              </ListboxOption>
+              <ListboxOption id="cb6--option-2" disabled name="bird" value="winged-horse">
+                Winged Horse
+              </ListboxOption>
+              <ListboxOption id="cb6--option-3" name="bird" value="owl">
+                Owl
+              </ListboxOption>
+              <ListboxOption id="cb6--option-4" name="bird" value="sparrow">
+                Sparrow
+              </ListboxOption>
+              <ListboxOption id="cb6--option-5" name="bird" value="mallard">
+                Mallard
+              </ListboxOption>
+              <ListboxOption id="cb6--option-6" name="bird" value="vulture">
+                Vulture
+              </ListboxOption>
+              <ListboxOption id="cb6--option-7" name="bird" value="penguin">
+                Penguin
+              </ListboxOption>
+            </ListboxGroup>
+          </Listbox>
+          <span slot="error-message">The selection is not valid.</span>
         </Combobox>
       </Fieldset>
     </div>

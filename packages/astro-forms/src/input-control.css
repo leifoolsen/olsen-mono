@@ -63,7 +63,7 @@
     }
   }
 
-  /* biome-ignore lint/style/noDescendingSpecificity: Ok for now. Nees refactoring */
+  /* biome-ignore lint/style/noDescendingSpecificity: Ok for now. Needs refactoring */
   .form-input-control:not(:has(:is([type="checkbox"], [type="radio"], [type="range"]))) {
     background-color: var(--input-background-color);
     border: 1px solid var(--border-color);
@@ -73,7 +73,7 @@
     position: relative;
     width: 100%;
 
-    /* biome-ignore lint/style/noDescendingSpecificity: Ok for now. Nees refactoring */
+    /* biome-ignore lint/style/noDescendingSpecificity: Ok for now. Needs refactoring */
     &:has(textarea) {
       padding-inline: 0;
     }

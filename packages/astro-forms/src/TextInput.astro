@@ -35,11 +35,11 @@ const {
 assertValidSlots(Astro.slots, ['description', 'error-message', 'label'], 'TextInput');
 
 const hasLabel = !!label || Astro.slots.has('label');
-const hasErrorMessage =
-  (invalid ?? (ariaInvalid === true || ariaInvalid === 'true')) && Astro.slots.has('error-message');
+const rawInvalid = invalid ?? (ariaInvalid === true || ariaInvalid === 'true');
+const errorMessageContent = Astro.slots.has('error-message') ? (await Astro.slots.render('error-message')).trim() : '';
+const hasErrorMessage = rawInvalid && errorMessageContent.length > 0;
 const errorId = hasErrorMessage ? `${id}-error` : undefined;
-const hasDescriptionSlot = Astro.slots.has('description');
-const descriptionId = hasDescriptionSlot ? `${id}-description` : undefined;
+const descriptionId = Astro.slots.has('description') ? `${id}-description` : undefined;
 const describedByList = [errorId, descriptionId, ariaDescribedBy].filter(Boolean).join(' ');
 
 let labelContent = '';
@@ -55,7 +55,7 @@ if (!label && Astro.slots.has('label')) {
   <InputControl>
     <input
       aria-describedby={describedByList ?? undefined}
-      aria-invalid={invalid ?? ariaInvalid ?? undefined}
+      aria-invalid={hasErrorMessage ? 'true' : undefined}
       class="form-text-input"
       data-text-input
       id={id}
@@ -78,41 +78,16 @@ if (!label && Astro.slots.has('label')) {
 
   {hasErrorMessage && (
     <ErrorMessage id={errorId}>
-      <slot name="error-message" />
+      <Fragment set:html={errorMessageContent} />
     </ErrorMessage>
   )}
 </InputGroup>
 
 <script>
-  function setupInputFields() {
-    const inputs = document.querySelectorAll('[data-text-input]');
+  import { setupTextInputFields } from './text-input.ts';
 
-    for (const input of inputs) {
-      if (!(input instanceof HTMLInputElement) || input.hasAttribute('data-initialized')) continue;
-      input.setAttribute('data-initialized', 'true');
-
-      const wrapper = input.closest('.form-input-control');
-      if (!wrapper) continue;
-
-      const searchIcon = wrapper.querySelector('[data-search]');
-      if (searchIcon) {
-        searchIcon.addEventListener('click', () => input.focus());
-      }
-
-      const clearButton = wrapper.querySelector<HTMLButtonElement>('[data-clear]');
-      if (clearButton) {
-        clearButton.addEventListener('click', () => {
-          input.value = '';
-          input.focus();
-          input.dispatchEvent(new Event('input', { bubbles: true }));
-          input.dispatchEvent(new Event('change', { bubbles: true }));
-        });
-      }
-    }
-  }
-
-  setupInputFields();
-  document.addEventListener('astro:after-swap', setupInputFields);
+  setupTextInputFields();
+  document.addEventListener('astro:after-swap', () => setupTextInputFields());
 </script>
 
 <style>

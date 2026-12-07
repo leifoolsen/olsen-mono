@@ -18,6 +18,7 @@ type Props = HTMLAttributes<'fieldset'> & {
 };
 
 const {
+  'aria-describedby': ariaDescribedBy,
   'aria-invalid': ariaInvalid,
   'aria-required': ariaRequired,
   class: className,
@@ -35,8 +36,11 @@ const {
 assertValidSlots(Astro.slots, ['error-message', 'legend'], 'RadioGroup');
 
 const hasLegend = !!legend || Astro.slots.has('legend');
-const hasErrorMessage =
-  (invalid ?? (ariaInvalid === true || ariaInvalid === 'true')) && Astro.slots.has('error-message');
+const rawInvalid = invalid ?? (ariaInvalid === true || ariaInvalid === 'true');
+const errorMessageContent = Astro.slots.has('error-message') ? (await Astro.slots.render('error-message')).trim() : '';
+const hasErrorMessage = rawInvalid && errorMessageContent.length > 0;
+const errorId = hasErrorMessage ? `${id}-error` : undefined;
+const describedByList = [errorId, ariaDescribedBy].filter(Boolean).join(' ');
 
 let legendContent = '';
 if (!legend && Astro.slots.has('legend')) {
@@ -45,17 +49,18 @@ if (!legend && Astro.slots.has('legend')) {
 ---
 
 <fieldset
-  aria-invalid={invalid ?? ariaInvalid ?? undefined}
+  aria-describedby={describedByList ?? undefined}
+  aria-invalid={hasErrorMessage ? 'true' : undefined}
   aria-required={required ?? ariaRequired ?? undefined}
+  class:list={['form-radio-set', `form-legend-${legendPosition}`, className]}
   data-radio-set
   id={id}
-  class:list={['form-radio-set', `form-legend-${legendPosition}`, className]}
-  aria-describedby={hasErrorMessage ? `${id}-error` : undefined}
   role="radiogroup"
   {...rest}
 >
   {legendPosition === 'before' ? (
     <div class="form-radio-set-inline-wrapper">
+      <!-- NOTE: This is not a valid markup! legend MUST be a direct descendant of fieldset -->
       {hasLegend && legend ? (
         <LegendLabel>{legend}</LegendLabel>
       ) : (
@@ -89,18 +94,45 @@ if (!legend && Astro.slots.has('legend')) {
   )}
 
   {hasErrorMessage && (
-    <ErrorMessage id={`${id}-error`} style="display: block;">
-      <slot name="error-message" />
+    <ErrorMessage id={errorId} style="display: block;">
+      <Fragment set:html={errorMessageContent} />
     </ErrorMessage>
   )}
 </fieldset>
 
 <script>
+  function clearFiedldsetError(event: Event) {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+
+    const radioSet = target.closest('.form-radio-set');
+    if (!(radioSet instanceof HTMLElement) || radioSet.getAttribute('aria-invalid') !== 'true') return;
+
+    radioSet.removeAttribute('aria-invalid');
+
+    const alert = radioSet.querySelector<HTMLElement>('[role="alert"]');
+    if (!alert) return;
+
+    alert.hidden = true;
+
+    if (alert.id) {
+      const remainingIds = (radioSet.getAttribute('aria-describedby') || '')
+        .split(/\s+/)
+        .filter((id) => id && id !== alert.id);
+
+      if (remainingIds.length > 0) {
+        radioSet.setAttribute('aria-describedby', remainingIds.join(' '));
+      } else {
+        radioSet.removeAttribute('aria-describedby');
+      }
+    }
+  }
+
   function setupRadioSets() {
     const radioSets = document.querySelectorAll('[data-radio-set] ');
 
     for (const radioSet of radioSets) {
-      if (!(radioSet instanceof HTMLFieldSetElement)) continue;
+      if (!(radioSet instanceof HTMLFieldSetElement) || radioSet.hasAttribute('data-initialized')) continue;
 
       const optionsContainer = radioSet.querySelector('.form-radio-set-options');
       if (!optionsContainer) continue;
@@ -111,7 +143,7 @@ if (!legend && Astro.slots.has('legend')) {
       const radioButtons = optionsContainer.querySelectorAll('input[type="radio"]');
 
       for (const radioButton of radioButtons) {
-        if (!(radioButton instanceof HTMLInputElement)) continue;
+        if (!(radioButton instanceof HTMLInputElement) || radioButton.getAttribute('type') !== 'radio') continue;
 
         if (groupName) radioButton.name = groupName;
 
@@ -132,6 +164,9 @@ if (!legend && Astro.slots.has('legend')) {
           radioButton.checked = true;
         }
       }
+
+      radioSet.addEventListener('input', clearFiedldsetError);
+      radioSet.addEventListener('change', clearFiedldsetError);
 
       radioSet.setAttribute('data-initialized', 'true');
     }

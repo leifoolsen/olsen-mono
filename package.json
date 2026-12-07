@@ -56,7 +56,7 @@
     "clean": "shx rm -rf .coverage .turbo \"**/.turbo\" node_modules/.cache \"**/node_modules/.vite\" \"**/.tsbuildinfo\" && pnpm install",
     "compile": "turbo compile",
     "find-caches": "shx ls -d .turbo \"**/.turbo\" \"**/node_modules/.vite\" \"node_modules/.cache\" \"**/.tsbuildinfo\"",
-    "lint": "turbo //#lint-biome //#lint-prettier",
+    "lint": "turbo //#lint-biome //#lint-prettier typecheck-tsc typecheck-astro",
     "lint-biome": "biome check --files-ignore-unknown=true",
     "lint-prettier": "prettier --no-error-on-unmatched-pattern --check \"**/*.{astro,md,mdx}\"",
     "lint-fix": "turbo //#lint-fix-biome //#lint-fix-prettier",

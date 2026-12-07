@@ -81,6 +81,7 @@
     "@olsen-mono/core-utils": "workspace:*",
     "@olsen-mono/css-to-dts": "workspace:*",
     "@types/node": "catalog:",
-    "astro": "catalog:"
+    "astro": "catalog:",
+    "happy-dom": "catalog:"
   }
 }
