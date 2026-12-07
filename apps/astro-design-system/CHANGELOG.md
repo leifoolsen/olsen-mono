@@ -1,5 +1,17 @@
 # astro-htmx
 
+## 0.0.29
+
+### Patch Changes
+
+- 39865ef: * Added required marker to SelectField
+  * Initial test for TextInput
+  * Lint script should call typecheck-tsc and typecheck-astro
+  * Improved handling of error messages in inputs: 'aria-invalid' should not be true if error message is empty
+  * vitest.base.ts: Replaced 'packageAliases' with resolve: { conditions: ['development'] }
+- Updated dependencies [39865ef]
+  - @olsen-mono/astro-forms@0.0.16
+
 ## 0.0.28
 
 ### Patch Changes
