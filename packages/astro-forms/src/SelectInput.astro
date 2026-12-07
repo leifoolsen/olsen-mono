@@ -53,7 +53,7 @@ if (!label && Astro.slots.has('label')) {
   <InputControl>
     <select
       aria-describedby={describedByList || undefined}
-      aria-invalid={hasErrorMessage ?? ariaInvalid ?? undefined}
+      aria-invalid={hasErrorMessage ? 'true' : undefined}
       class="form-select-input"
       data-select-input
       id={id}
