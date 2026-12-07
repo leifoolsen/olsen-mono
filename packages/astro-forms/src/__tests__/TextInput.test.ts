@@ -1,9 +1,15 @@
 // @vitest-environment node
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { Window } from 'happy-dom';
-import { assert, describe, expect, it } from 'vitest';
+import { afterEach, assert, describe, expect, it } from 'vitest';
 import TextInput from '../TextInput.astro';
 import { setupTextInputFields } from '../text-input';
+
+const originalDomGlobals = {
+  HTMLElement: globalThis.HTMLElement,
+  HTMLInputElement: globalThis.HTMLInputElement,
+  Event: globalThis.Event,
+};
 
 async function renderInteractiveTextInput(props: Record<string, unknown>, slots: Record<string, string> = {}) {
   const container = await AstroContainer.create();
@@ -32,6 +38,10 @@ async function renderInteractiveTextInput(props: Record<string, unknown>, slots:
     alert: doc.querySelector<HTMLElement>('[role="alert"]'),
   };
 }
+
+afterEach(() => {
+  Object.assign(globalThis, originalDomGlobals);
+});
 
 describe('TextInput.astro', () => {
   describe('WCAG & ARIA rendering', () => {
