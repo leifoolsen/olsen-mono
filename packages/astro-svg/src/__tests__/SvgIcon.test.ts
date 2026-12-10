@@ -1,7 +1,9 @@
 // @vitest-environment node
-import { renderAstro } from '@olsen-mono/astro-test-utils';
-import { describe, expect, it } from 'vitest';
+import { createAstroRenderer } from '@olsen-mono/astro-test-utils';
+import { afterEach, describe, expect, it } from 'vitest';
 import SvgIcon from '../SvgIcon.astro';
+
+const { renderAstro, cleanup } = createAstroRenderer();
 
 describe('SvgIcon.astro', () => {
   const RAW_SVG =
@@ -9,15 +11,21 @@ describe('SvgIcon.astro', () => {
     '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />' +
     '</svg>';
 
+  afterEach(async () => {
+    await cleanup();
+  });
+
   describe('Basic rendering', () => {
     it('should render SVG with default width, height and stroke width', async () => {
       const RENDERED_SVG =
         '<svg class="my-svg-icon" style="max-inline-size: unset;" height="1em" width="1em" stroke-width="2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>';
 
       const { container } = await renderAstro(SvgIcon, {
-        class: 'my-svg-icon',
-        getSvgData: () => ({ rawSvg: RAW_SVG }),
-        name: 'info-icon',
+        props: {
+          class: 'my-svg-icon',
+          getSvgData: () => ({ rawSvg: RAW_SVG }),
+          name: 'info-icon',
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -41,7 +49,9 @@ describe('SvgIcon.astro', () => {
   describe('Width, height and size handling', () => {
     it('should default to 1em when no size, width or height prop, or defaultSize is provided', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: RAW_SVG }),
+        props: {
+          getSvgData: () => ({ rawSvg: RAW_SVG }),
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -51,7 +61,9 @@ describe('SvgIcon.astro', () => {
 
     it('uses defaultSize when no explicit size is provided', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: '<svg viewBox="0 0 24 24"></svg>', defaultSize: 1.5 }),
+        props: {
+          getSvgData: () => ({ rawSvg: '<svg viewBox="0 0 24 24"></svg>', defaultSize: 1.5 }),
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -61,8 +73,10 @@ describe('SvgIcon.astro', () => {
 
     it('prefers explicit size over defaultSize', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: '<svg viewBox="0 0 24 24"></svg>', defaultSize: 1.5 }),
-        size: '2rem',
+        props: {
+          getSvgData: () => ({ rawSvg: '<svg viewBox="0 0 24 24"></svg>', defaultSize: 1.5 }),
+          size: '2rem',
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -72,10 +86,12 @@ describe('SvgIcon.astro', () => {
 
     it('prefers explicit width/height over size/defaultSize', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: '<svg viewBox="0 0 24 24"></svg>', defaultSize: 1.5 }),
-        size: '2rem',
-        width: '24px',
-        height: '16px',
+        props: {
+          getSvgData: () => ({ rawSvg: '<svg viewBox="0 0 24 24"></svg>', defaultSize: 1.5 }),
+          size: '2rem',
+          width: '24px',
+          height: '16px',
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -85,7 +101,9 @@ describe('SvgIcon.astro', () => {
 
     it('should set a numeric defaultSize as em', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: RAW_SVG, defaultSize: 1.2 }),
+        props: {
+          getSvgData: () => ({ rawSvg: RAW_SVG, defaultSize: 1.2 }),
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -95,7 +113,9 @@ describe('SvgIcon.astro', () => {
 
     it('should set a string defaultSize as is', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: RAW_SVG, defaultSize: '48' }),
+        props: {
+          getSvgData: () => ({ rawSvg: RAW_SVG, defaultSize: '48' }),
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -105,8 +125,10 @@ describe('SvgIcon.astro', () => {
 
     it('should set a numeric size prop as em', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: RAW_SVG, defaultSize: '10px' }),
-        size: 1.2,
+        props: {
+          getSvgData: () => ({ rawSvg: RAW_SVG, defaultSize: '10px' }),
+          size: 1.2,
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -116,9 +138,11 @@ describe('SvgIcon.astro', () => {
 
     it('should set a numeric width and height prop as em', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: RAW_SVG }),
-        width: 1.5,
-        height: 1.5,
+        props: {
+          getSvgData: () => ({ rawSvg: RAW_SVG }),
+          width: 1.5,
+          height: 1.5,
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -128,9 +152,11 @@ describe('SvgIcon.astro', () => {
 
     it('should set a string width and height prop as is', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: RAW_SVG }),
-        width: '32',
-        height: '32',
+        props: {
+          getSvgData: () => ({ rawSvg: RAW_SVG }),
+          width: '32',
+          height: '32',
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -142,7 +168,9 @@ describe('SvgIcon.astro', () => {
   describe('stroke-width handling', () => {
     it('stroke-width should default to "2"', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: RAW_SVG }),
+        props: {
+          getSvgData: () => ({ rawSvg: RAW_SVG }),
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -151,8 +179,10 @@ describe('SvgIcon.astro', () => {
 
     it('a numeric stroke-width should be set as em', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: RAW_SVG }),
-        'stroke-width': 0.083,
+        props: {
+          getSvgData: () => ({ rawSvg: RAW_SVG }),
+          'stroke-width': 0.083,
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -161,8 +191,10 @@ describe('SvgIcon.astro', () => {
 
     it('a string stroke-width should be set as is', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: RAW_SVG }),
-        'stroke-width': '3px',
+        props: {
+          getSvgData: () => ({ rawSvg: RAW_SVG }),
+          'stroke-width': '3px',
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -171,7 +203,9 @@ describe('SvgIcon.astro', () => {
 
     it('stroke-width on child elemts is as is', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: RAW_SVG }),
+        props: {
+          getSvgData: () => ({ rawSvg: RAW_SVG }),
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -183,7 +217,9 @@ describe('SvgIcon.astro', () => {
   describe('Accessibility', () => {
     it('should apply aria-hidden="true" when no aria-label is provided', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: RAW_SVG }),
+        props: {
+          getSvgData: () => ({ rawSvg: RAW_SVG }),
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -192,8 +228,10 @@ describe('SvgIcon.astro', () => {
 
     it('should set role="img" when aria-labelledby is provided', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: RAW_SVG }),
-        'aria-labelledby': 'icon-title',
+        props: {
+          getSvgData: () => ({ rawSvg: RAW_SVG }),
+          'aria-labelledby': 'icon-title',
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -203,9 +241,11 @@ describe('SvgIcon.astro', () => {
 
     it('should allow custom role to override default', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: RAW_SVG }),
-        'aria-label': 'Test',
-        role: 'presentation',
+        props: {
+          getSvgData: () => ({ rawSvg: RAW_SVG }),
+          'aria-label': 'Test',
+          role: 'presentation',
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -214,7 +254,9 @@ describe('SvgIcon.astro', () => {
 
     it('adds aria-hidden when no label is present', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: '<svg viewBox="0 0 24 24"></svg>' }),
+        props: {
+          getSvgData: () => ({ rawSvg: '<svg viewBox="0 0 24 24"></svg>' }),
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -223,8 +265,10 @@ describe('SvgIcon.astro', () => {
 
     it('should apply role="img" and remove aria-hidden if aria-label is provided', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        'aria-label': 'Helpful description',
-        getSvgData: () => ({ rawSvg: RAW_SVG }),
+        props: {
+          'aria-label': 'Helpful description',
+          getSvgData: () => ({ rawSvg: RAW_SVG }),
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -236,8 +280,10 @@ describe('SvgIcon.astro', () => {
 
     it('uses role="img" when labeled', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        'aria-label': 'User icon',
-        getSvgData: () => ({ rawSvg: '<svg viewBox="0 0 24 24"></svg>' }),
+        props: {
+          'aria-label': 'User icon',
+          getSvgData: () => ({ rawSvg: '<svg viewBox="0 0 24 24"></svg>' }),
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -248,8 +294,10 @@ describe('SvgIcon.astro', () => {
 
     it('handles special $ characters in aria-label without corrupting the <svg> tag', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        'aria-label': "Costs $& or $' total",
-        getSvgData: () => ({ rawSvg: RAW_SVG }),
+        props: {
+          'aria-label': "Costs $& or $' total",
+          getSvgData: () => ({ rawSvg: RAW_SVG }),
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -260,9 +308,11 @@ describe('SvgIcon.astro', () => {
       const svgWithAttrs =
         '<svg class="upstream-class" style="display: block;" viewBox="0 0 24 24"><path d="M0 0" /></svg>';
       const { container } = await renderAstro(SvgIcon, {
-        class: 'my-icon',
-        style: { color: 'blue' },
-        getSvgData: () => ({ rawSvg: svgWithAttrs }),
+        props: {
+          class: 'my-icon',
+          style: { color: 'blue' },
+          getSvgData: () => ({ rawSvg: svgWithAttrs }),
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -274,10 +324,12 @@ describe('SvgIcon.astro', () => {
   describe('additional HTML attributes', () => {
     it('should pass through additional SVG attributes', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        name: 'test-icon',
-        getSvgData: () => ({ rawSvg: RAW_SVG }),
-        id: 'my-icon',
-        'data-testid': 'svg-icon',
+        props: {
+          name: 'test-icon',
+          getSvgData: () => ({ rawSvg: RAW_SVG }),
+          id: 'my-icon',
+          'data-testid': 'svg-icon',
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -288,10 +340,12 @@ describe('SvgIcon.astro', () => {
 
     it('"name" shold not be part of the SVG tag', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        name: 'test-icon',
-        getSvgData: () => ({ rawSvg: RAW_SVG }),
-        id: 'my-icon',
-        'data-testid': 'svg-icon',
+        props: {
+          name: 'test-icon',
+          getSvgData: () => ({ rawSvg: RAW_SVG }),
+          id: 'my-icon',
+          'data-testid': 'svg-icon',
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -300,8 +354,10 @@ describe('SvgIcon.astro', () => {
 
     it('should handle boolean attributes', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: RAW_SVG }),
-        focusable: true,
+        props: {
+          getSvgData: () => ({ rawSvg: RAW_SVG }),
+          focusable: true,
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -313,8 +369,10 @@ describe('SvgIcon.astro', () => {
   describe('Custom styling', () => {
     it('should apply custom fill color', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: RAW_SVG }),
-        fill: '#ff0000',
+        props: {
+          getSvgData: () => ({ rawSvg: RAW_SVG }),
+          fill: '#ff0000',
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -323,8 +381,10 @@ describe('SvgIcon.astro', () => {
 
     it('should apply custom stroke', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: RAW_SVG }),
-        stroke: '#00ff00',
+        props: {
+          getSvgData: () => ({ rawSvg: RAW_SVG }),
+          stroke: '#00ff00',
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -333,8 +393,10 @@ describe('SvgIcon.astro', () => {
 
     it('should apply custom class', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: RAW_SVG }),
-        class: 'my-custom-class',
+        props: {
+          getSvgData: () => ({ rawSvg: RAW_SVG }),
+          class: 'my-custom-class',
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -343,8 +405,10 @@ describe('SvgIcon.astro', () => {
 
     it('should merge custom styles with default styles', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: RAW_SVG }),
-        style: 'color: red;',
+        props: {
+          getSvgData: () => ({ rawSvg: RAW_SVG }),
+          style: 'color: red;',
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -353,8 +417,10 @@ describe('SvgIcon.astro', () => {
 
     it('should merge custom style object with default styles', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: RAW_SVG }),
-        style: { color: 'red' },
+        props: {
+          getSvgData: () => ({ rawSvg: RAW_SVG }),
+          style: { color: 'red' },
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -365,8 +431,10 @@ describe('SvgIcon.astro', () => {
   describe('Prevevent XSS', () => {
     it('should escape suspisious attribute value', async () => {
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: RAW_SVG }),
-        name: 'foo" onload="alert(1)',
+        props: {
+          getSvgData: () => ({ rawSvg: RAW_SVG }),
+          name: 'foo" onload="alert(1)',
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -382,7 +450,9 @@ describe('SvgIcon.astro', () => {
     `;
 
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: source }),
+        props: {
+          getSvgData: () => ({ rawSvg: source }),
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -400,7 +470,9 @@ describe('SvgIcon.astro', () => {
     `;
 
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: source }),
+        props: {
+          getSvgData: () => ({ rawSvg: source }),
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -416,7 +488,9 @@ describe('SvgIcon.astro', () => {
     `;
 
       const { container } = await renderAstro(SvgIcon, {
-        getSvgData: () => ({ rawSvg: source }),
+        props: {
+          getSvgData: () => ({ rawSvg: source }),
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -446,9 +520,11 @@ describe('SvgIcon.astro', () => {
   `;
 
       const { container } = await renderAstro(SvgIcon, {
-        class: 'new-class',
-        style: { color: 'blue' },
-        getSvgData: () => ({ rawSvg }),
+        props: {
+          class: 'new-class',
+          style: { color: 'blue' },
+          getSvgData: () => ({ rawSvg }),
+        },
       });
 
       const svg = container.querySelector('svg');

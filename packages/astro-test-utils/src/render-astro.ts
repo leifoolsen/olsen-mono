@@ -27,6 +27,7 @@ type RenderAstroResult = {
  *                                      and the container as a `DocumentFragment`.
  * @see {@link https://angelika.me/2025/02/01/astro-component-unit-tests/ How to set up unit tests for Astro components}
  *  - which was the original source of inspiration for this implementation.
+ *  @deprecated Use the create-astro-renderer factory
  */
 export async function renderAstro<T extends AstroComponentFactory>(
   Component: T,
