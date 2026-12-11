@@ -305,6 +305,9 @@ body,
   --muted-text: oklch(from var(--raw-contrast) l c h / 0.66);
 
   /* Create dark-mode vibrant (L=0.84) and light-mode rich (L=0.38) versions via color-mix */
+  --primary-text: color-mix(in oklch, oklch(from var(--primary-500) 0.64 c h) 75%, var(--raw-contrast) 25%);
+  --secondary-text: color-mix(in oklch, oklch(from var(--secondary-500) 0.64 c h) 75%, var(--raw-contrast) 25%);
+  --tertiary-text: color-mix(in oklch, oklch(from var(--tertiary-500) 0.64 c h) 75%, var(--raw-contrast) 25%);
   --error-text: color-mix(in oklch, oklch(from var(--error-500) 0.64 c h) 75%, var(--raw-contrast) 25%);
   --warning-text: color-mix(in oklch, oklch(from var(--warning-500) 0.68 c h) 75%, var(--raw-contrast) 25%);
   --success-text: color-mix(in oklch, oklch(from var(--success-500) 0.66 c h) 75%, var(--raw-contrast) 25%);
@@ -322,6 +325,12 @@ body,
   --input-background-color: color-mix(
     in oklch,
     oklch(from var(--swatch-color) clamp(0.08, l + sign(0.52 - l) * 0.045, 0.98) calc(c * 0.85) h) 88%,
+    var(--neutral-500)
+  );
+
+  --input-subtle-background-color: color-mix(
+    in oklch,
+    oklch(from var(--swatch-color) clamp(0.08, l + sign(0.52 - l) * 0.045, 0.98) calc(c * 0.85) h / 55%) 95%,
     var(--neutral-500)
   );
 
