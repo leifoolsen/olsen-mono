@@ -26,74 +26,141 @@ Ensure your Vitest configuration uses the `node` environment (either globally or
 
 ## Usage
 
+### Extract client behavior
+
+Astro's `Container` API does not execute component `<script>` tags during `renderToString()`. Extract client behavior
+into testable TypeScript modules and pass them via the `setup` option.
+
+```ts
+// packages/astro-forms/src/text-inputs.ts
+import { clearFieldError } from './clear-field-error.ts';
+
+export function setupTextInputFields(root: ParentNode = document) {
+  const inputs = root.querySelectorAll('[data-text-input]');
+
+  for (const input of inputs) {
+    if (!(input instanceof HTMLInputElement) || input.hasAttribute('data-initialized')) continue;
+
+    input.setAttribute('data-initialized', 'true');
+
+    const inputControl = input.closest('.form-input-control');
+    if (!inputControl) continue;
+
+    const searchIcon = inputControl.querySelector('[data-search]');
+    if (searchIcon) {
+      searchIcon.addEventListener('click', () => input.focus());
+    }
+
+    const clearButton = inputControl.querySelector<HTMLButtonElement>('[data-clear]');
+    if (clearButton) {
+      clearButton.addEventListener('click', () => {
+        input.value = '';
+        input.focus();
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    }
+
+    input.addEventListener('input', clearFieldError);
+    input.addEventListener('change', clearFieldError);
+  }
+}
+```
+
 ### Recommended: `createAstroRenderer()`
 
-Use `createAstroRenderer()` with Vitest's `afterEach(cleanup)` hook to automatically close Happy DOM windows and restore `globalThis` after every test—even when assertions fail.
+Use `createAstroRenderer()` with Vitest's `afterEach(cleanup)` hook to automatically close Happy DOM windows and restore
+`globalThis` after every test—even when assertions fail.
 
 ```ts
 // @vitest-environment node
 import { createAstroRenderer } from '@olsen-mono/astro-test-utils';
 import { afterEach, assert, describe, expect, it } from 'vitest';
-import TextInput from '@olsen-mono/astro-forms/TextInput.astro';
+import TextInput from '../TextInput.astro';
+import { setupTextInputFields } from '../text-input.ts';
 
 const { render, cleanup } = createAstroRenderer();
-afterEach(cleanup);
 
-function setupTextInputFields(document: Document) {
-  const input = document.querySelector<HTMLInputElement>('[data-text-input]');
-  const clearButton = document.querySelector<HTMLButtonElement>('[data-clear]');
-
-  if (!input || !clearButton) return;
-  clearButton.addEventListener('click', () => {
-    input.value = '';
-    input.focus();
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    input.dispatchEvent(new Event('change', { bubbles: true }));
+// Use a fixture to render the component and setup the test environment
+async function createFixture(props: Record<string, unknown>, slots: Record<string, string> = {}) {
+  const { container, document } = await render(TextInput, {
+    props,
+    slots,
+    setup: setupTextInputFields,
   });
+
+  // Assert all required elements
+  const input = container.querySelector<HTMLInputElement>('[data-text-input]');
+  assert(input, 'Expected input element');
+
+  const inputGroup = input.closest('.form-input-group');
+  assert(inputGroup, 'Expected input group');
+
+  const inputControl = input.closest<HTMLElement>('.form-input-control');
+  assert(inputControl, 'Expected input control');
+
+  // Return the fixture
+  return {
+    container,
+    document,
+    input,
+    inputControl,
+    clearButton: inputGroup.querySelector<HTMLButtonElement>('[data-clear]'),
+    infoButton: inputGroup.querySelector<HTMLButtonElement>('.form-tool-button'),
+    alert: inputGroup.querySelector<HTMLElement>('[role="alert"]'),
+    description: inputGroup.querySelector<HTMLElement>('.form-description-popover'),
+    label: inputGroup.querySelector<HTMLLabelElement>('label'),
+  };
 }
 
 describe('TextInput.astro', () => {
-  it('renders label, description, and error state', async () => {
-    const { container } = await render(TextInput, {
-      props: {
+  afterEach(async () => {
+    await cleanup();
+  });
+
+  it('links description and error message via aria-describedby when invalid', async () => {
+    const { input, description, alert, label } = await createFixture(
+      {
         id: 'email',
-        label: 'Email',
         invalid: true,
-        value: 'invalid-email',
+        label: 'Name',
+        value: 'test',
       },
-      slots: {
-        description: '<span>Enter your work email</span>',
-        'error-message': '<span>Please enter a valid email address.</span>',
+      {
+        description: '<span>Enter your work email.</span>',
+        'error-message': '<span>The input is not valid.</span>',
       },
-      setup: setupTextInputFields,
-    });
+    );
 
-    const input = container.querySelector('input');
-    const alert = container.querySelector<HTMLElement>('[role="alert"]');
-
-    assert(input, 'Expected input element');
+    assert(description, 'Expexted description element');
     assert(alert, 'Expected alert element');
+    assert(label, 'Expected label element');
 
     expect(input.getAttribute('aria-invalid')).toBe('true');
     expect(input.getAttribute('aria-describedby')).toBe('email-error email-description');
-    expect(alert.textContent).toContain('Please enter a valid email address.');
+    expect(alert.textContent).toContain('The input is not valid.');
+    expect(description.textContent).toContain('Enter your work email.');
   });
 
-  it('clears the input value when the clear button is clicked', async () => {
-    const { container } = await render(TextInput, {
-      props: { id: 'username', label: 'Username', invalid: true, value: 'Alice' },
-      slots: { 'error-message': '<span>Invalid username</span>' },
-      setup: setupTextInputFields,
-    });
+  it('clears value, focuses input, hides alert, and updates aria-describedby when clear button is clicked', async () => {
+    const { document, input, clearButton, alert } = await createFixture(
+      { id: 'username', label: 'Username', invalid: true, value: 'Lorem Ipsum' },
+      {
+        description: '<span>Helper text</span>',
+        'error-message': '<span>The input is not valid.</span>',
+      },
+    );
 
-    const input = container.querySelector<HTMLInputElement>('input');
-    const clearButton = container.querySelector<HTMLButtonElement>('[data-clear]');
-
-    assert(input && clearButton);
+    assert(alert, 'Expected alert element');
+    assert(clearButton, 'Expected clear button');
 
     clearButton.click();
 
     expect(input.value).toBe('');
+    expect(document.activeElement).toBe(input);
+    expect(input.hasAttribute('aria-invalid')).toBe(false);
+    expect(input.getAttribute('aria-describedby')).toBe('username-description');
+    expect(alert.hidden).toBe(true);
   });
 });
 ```
