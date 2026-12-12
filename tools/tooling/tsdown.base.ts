@@ -9,7 +9,7 @@ export const baseOptions: UserConfig = {
   platform: 'node',
   minify: false,
   deps: {
-    neverBundle: [/\.css$/, 'node:util'],
+    neverBundle: [/\.css$/, 'node:util', 'happy-dom'],
   },
 };
 
