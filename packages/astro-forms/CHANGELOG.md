@@ -1,5 +1,15 @@
 # @olsen-mono/astro-forms
 
+## 0.0.17
+
+### Patch Changes
+
+- fcf8d4c: - Added createAstroRenderer() to centralize Astro component rendering, Happy DOM setup, and cleanup.
+  - Updated Astro form and SVG tests to use the factory and fixture-based props.
+  - Improved test utility documentation and prevented happy-dom from being bundled by tsdown.
+- Updated dependencies [fcf8d4c]
+  - @olsen-mono/astro-svg@0.0.16
+
 ## 0.0.16
 
 ### Patch Changes
