@@ -3,50 +3,130 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import { Window } from 'happy-dom';
+import type { RenderAstroArgs, RenderAstroResult, RenderAstroWindow } from './types.js';
 
-// biome-ignore lint/suspicious/noExplicitAny: any is ok here
-type ExtractAstroProps<T> = T extends (result: any, props: infer P, ...args: any[]) => any ? P : never;
+const GLOBAL_KEYS = [
+  'window',
+  'document',
+  'Node',
+  'Element',
+  'HTMLElement',
+  'HTMLDivElement',
+  'HTMLFormElement',
+  'HTMLInputElement',
+  'HTMLSelectElement',
+  'HTMLTextAreaElement',
+  'HTMLButtonElement',
+  'HTMLAnchorElement',
+  'HTMLLabelElement',
+  'SVGElement',
+  'SVGSVGElement',
+  'Event',
+  'MouseEvent',
+  'KeyboardEvent',
+  'CustomEvent',
+  'FocusEvent',
+  'InputEvent',
+  'SubmitEvent',
+  'FormData',
+  'MutationObserver',
+] as const satisfies ReadonlyArray<keyof Window>;
+
+const activeWindows: Window[] = [];
+let previousGlobals: Map<string, PropertyDescriptor | undefined> | undefined;
+
+function installGlobals(window: Window) {
+  for (const key of GLOBAL_KEYS) {
+    Object.defineProperty(globalThis, key, {
+      value: window[key],
+      configurable: true,
+      writable: true,
+    });
+  }
+}
+
+function activateWindow(window: Window) {
+  if (activeWindows.length === 0) {
+    previousGlobals = new Map(GLOBAL_KEYS.map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  }
+
+  activeWindows.push(window);
+  installGlobals(window);
+}
+
+async function closeWindow(window: Window) {
+  const activeIndex = activeWindows.lastIndexOf(window);
+  if (activeIndex !== -1) {
+    activeWindows.splice(activeIndex, 1);
+
+    const newestWindow = activeWindows.at(-1);
+    if (newestWindow) {
+      installGlobals(newestWindow);
+    } else if (previousGlobals) {
+      for (const [key, descriptor] of previousGlobals) {
+        if (descriptor) {
+          Object.defineProperty(globalThis, key, descriptor);
+        } else {
+          Reflect.deleteProperty(globalThis, key);
+        }
+      }
+      previousGlobals = undefined;
+    }
+  }
+
+  await window.happyDOM.close();
+}
 
 /**
- * Represents the result of rendering an Astro component in a Node / Happy DOM environment.
- *
- * @property {string} html - The rendered HTML string of the component.
- * @property {DocumentFragment} container - The `DocumentFragment` containing the rendered component.
- */
-type RenderAstroResult = {
-  html: string;
-  container: DocumentFragment;
-};
-
-/**
- * Renders an Astro component in a Node / Happy DOM environment and returns the rendered HTML along with the container.
+ * Renders an Astro component in a Node / Happy DOM environment using positional props and optional slots.
+ * The returned result exposes a live container and a close() method for restoring globalThis and closing its window.
  *
  * @param Component - The Astro component to be rendered. This must extend the `AstroComponentFactory`.
- * @param props - The props to be passed to the Astro component.
- * @return {Promise<RenderAstroResult>} A promise that resolves to an object containing the rendered HTML as a string
- *                                      and the container as a `DocumentFragment`.
+ * @param args - Props to pass to the Astro component.
+ * @return A promise that resolves to the rendered HTML, live container, document, window and close() method.
  * @see {@link https://angelika.me/2025/02/01/astro-component-unit-tests/ How to set up unit tests for Astro components}
  *  - which was the original source of inspiration for this implementation.
- *  @deprecated Use the create-astro-renderer factory
  */
 export async function renderAstro<T extends AstroComponentFactory>(
   Component: T,
-  props: ExtractAstroProps<T>,
+  ...args: RenderAstroArgs<T>
 ): Promise<RenderAstroResult> {
-  const containerInstance = await AstroContainer.create();
+  const [props, slots, options = {}] = args;
+  const { setup, ...containerOptions } = options;
 
-  // biome-ignore lint/suspicious/noExplicitAny: any is ok here
-  const html = await containerInstance.renderToString(Component, { props: props as any });
+  const containerInstance = await AstroContainer.create();
+  const html = await containerInstance.renderToString(Component, {
+    ...containerOptions,
+    // biome-ignore lint/suspicious/noExplicitAny: AstroContainer expects generic Record props
+    props: props as any,
+    slots,
+  });
 
   const window = new Window({ url: 'http://localhost:4321' });
-  window.document.write('<html lang="en"><body></body></html>');
-  await window.happyDOM.waitUntilComplete();
+  try {
+    window.document.write(`<html lang="en"><body>${html}</body></html>`);
+    await window.happyDOM.waitUntilComplete();
 
-  const template = window.document.createElement('template');
-  template.innerHTML = html;
+    const document = window.document as unknown as Document;
+    activateWindow(window);
+    setup?.(document);
 
-  const container = template.content as unknown as DocumentFragment;
-  await window.happyDOM.close();
+    let closed = false;
+    const close = async () => {
+      if (closed) return;
+      closed = true;
+      await closeWindow(window);
+    };
 
-  return { html, container };
+    return {
+      html,
+      container: document.body as unknown as HTMLElement,
+      document,
+      window: window as unknown as RenderAstroWindow,
+      close,
+    };
+  } catch (error) {
+    await closeWindow(window);
+    throw error;
+  }
 }

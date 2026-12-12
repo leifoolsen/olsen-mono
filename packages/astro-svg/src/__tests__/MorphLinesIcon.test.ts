@@ -1,15 +1,23 @@
 // @vitest-environment node
-import { renderAstro } from '@olsen-mono/astro-test-utils';
-import { describe, expect, it } from 'vitest';
+import { createAstroRenderer } from '@olsen-mono/astro-test-utils';
+import { afterEach, describe, expect, it } from 'vitest';
 import { plusLines, tripleLines, xLines } from '../line-icons';
 import MorphLinesIcon from '../MorphLinesIcon.astro';
 
+const { render, cleanup } = createAstroRenderer();
+
 describe('MorphLinesIcon.astro', () => {
+  afterEach(async () => {
+    await cleanup();
+  });
+
   describe('Basic rendering', () => {
     it('renders SVG with matched line segments and default attributes', async () => {
-      const { container } = await renderAstro(MorphLinesIcon, {
-        fromLines: tripleLines,
-        toLines: xLines,
+      const { container } = await render(MorphLinesIcon, {
+        props: {
+          fromLines: tripleLines,
+          toLines: xLines,
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -35,9 +43,11 @@ describe('MorphLinesIcon.astro', () => {
     });
 
     it('pads shorter line arrays to match the longer array', async () => {
-      const { container } = await renderAstro(MorphLinesIcon, {
-        fromLines: plusLines, // 2 lines
-        toLines: tripleLines, // 3 lines
+      const { container } = await render(MorphLinesIcon, {
+        props: {
+          fromLines: plusLines, // 2 lines
+          toLines: tripleLines, // 3 lines
+        },
       });
 
       const lines = container.querySelectorAll('svg line');
@@ -53,28 +63,34 @@ describe('MorphLinesIcon.astro', () => {
 
   describe('Size, airy, stroke-width, and animation props', () => {
     it('formats numeric and string sizes', async () => {
-      const { container: numContainer } = await renderAstro(MorphLinesIcon, {
-        fromLines: plusLines,
-        toLines: xLines,
-        size: 1.5,
+      const { container: numContainer } = await render(MorphLinesIcon, {
+        props: {
+          fromLines: plusLines,
+          toLines: xLines,
+          size: 1.5,
+        },
       });
       expect(numContainer.querySelector('svg')?.getAttribute('width')).toBe('1.5em');
       expect(numContainer.querySelector('svg')?.getAttribute('height')).toBe('1.5em');
 
-      const { container: strContainer } = await renderAstro(MorphLinesIcon, {
-        fromLines: plusLines,
-        toLines: xLines,
-        size: '24px',
+      const { container: strContainer } = await render(MorphLinesIcon, {
+        props: {
+          fromLines: plusLines,
+          toLines: xLines,
+          size: '24px',
+        },
       });
       expect(strContainer.querySelector('svg')?.getAttribute('width')).toBe('24px');
       expect(strContainer.querySelector('svg')?.getAttribute('height')).toBe('24px');
     });
 
     it('scales coordinates and sets data-airy when airy is true', async () => {
-      const { container } = await renderAstro(MorphLinesIcon, {
-        fromLines: [{ x1: 4, y1: 12, x2: 20, y2: 12 }],
-        toLines: [{ x1: 12, y1: 4, x2: 12, y2: 20 }],
-        airy: true,
+      const { container } = await render(MorphLinesIcon, {
+        props: {
+          fromLines: [{ x1: 4, y1: 12, x2: 20, y2: 12 }],
+          toLines: [{ x1: 12, y1: 4, x2: 12, y2: 20 }],
+          airy: true,
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -86,13 +102,15 @@ describe('MorphLinesIcon.astro', () => {
     });
 
     it('applies duration, stagger, rotate, and custom styles on the root SVG', async () => {
-      const { container } = await renderAstro(MorphLinesIcon, {
-        fromLines: plusLines,
-        toLines: xLines,
-        duration: '0.4s',
-        stagger: '0.08s',
-        rotate: '90deg',
-        style: { color: 'rebeccapurple' },
+      const { container } = await render(MorphLinesIcon, {
+        props: {
+          fromLines: plusLines,
+          toLines: xLines,
+          duration: '0.4s',
+          stagger: '0.08s',
+          rotate: '90deg',
+          style: { color: 'rebeccapurple' },
+        },
       });
 
       const style = container.querySelector('svg')?.getAttribute('style') ?? '';
@@ -105,12 +123,14 @@ describe('MorphLinesIcon.astro', () => {
 
   describe('Interactive & Accessibility states', () => {
     it('sets aria-checked, aria-disabled, and data-hover attributes', async () => {
-      const { container } = await renderAstro(MorphLinesIcon, {
-        fromLines: tripleLines,
-        toLines: xLines,
-        active: true,
-        disabled: true,
-        hover: true,
+      const { container } = await render(MorphLinesIcon, {
+        props: {
+          fromLines: tripleLines,
+          toLines: xLines,
+          active: true,
+          disabled: true,
+          hover: true,
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -120,10 +140,12 @@ describe('MorphLinesIcon.astro', () => {
     });
 
     it('sets role="img" and removes aria-hidden when aria-label is provided', async () => {
-      const { container } = await renderAstro(MorphLinesIcon, {
-        fromLines: tripleLines,
-        toLines: xLines,
-        'aria-label': 'Toggle navigation',
+      const { container } = await render(MorphLinesIcon, {
+        props: {
+          fromLines: tripleLines,
+          toLines: xLines,
+          'aria-label': 'Toggle navigation',
+        },
       });
 
       const svg = container.querySelector('svg');

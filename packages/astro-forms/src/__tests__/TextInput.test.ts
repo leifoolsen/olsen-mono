@@ -1,9 +1,12 @@
 // @vitest-environment node
+import { createAstroRenderer } from '@olsen-mono/astro-test-utils';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { Window } from 'happy-dom';
 import { afterEach, assert, describe, expect, it } from 'vitest';
 import TextInput from '../TextInput.astro';
-import { setupTextInputFields } from '../text-input';
+import { setupTextInputFields } from '../text-input.ts';
+
+const { render, cleanup } = createAstroRenderer();
 
 const originalDomGlobals = {
   HTMLElement: globalThis.HTMLElement,
@@ -43,25 +46,55 @@ afterEach(() => {
   Object.assign(globalThis, originalDomGlobals);
 });
 
+function createFixture(document: Document) {
+  const input = document.querySelector<HTMLInputElement>('[data-text-input]');
+  assert(input, 'No input');
+
+  const inputGroup = input.closest('.form-input-group');
+  assert(inputGroup, 'No input group');
+
+  const inputControl = input.closest('.form-input-control');
+  assert(inputControl, 'No input control');
+
+  // const clearButton = inputGroup.querySelector<HTMLButtonElement>('[data-clear]');
+  // const infoButton = inputGroup.querySelector<HTMLButtonElement>('.form-tool-button');
+  // const alert = inputGroup.querySelector<HTMLElement>('[role="alert"]');
+
+  setupTextInputFields(document);
+}
+
 describe('TextInput.astro', () => {
+  afterEach(async () => {
+    await cleanup();
+  });
+
   describe('WCAG & ARIA rendering', () => {
     it('links description and error message via aria-describedby when invalid', async () => {
-      const { input, alert, window } = await renderInteractiveTextInput(
-        { id: 'email', label: 'Email', invalid: true, value: 'bad-email' },
-        {
+      const { container } = await render(TextInput, {
+        props: {
+          id: 'email',
+          invalid: true,
+          label: 'Name',
+          value: 'test',
+        },
+        slots: {
           description: '<span>Enter your work email</span>',
           'error-message': '<span>The input is not valid.</span>',
         },
-      );
+        setup: createFixture,
+      });
+
+      const input = container.querySelector('input');
+      const desc = container.querySelector('.form-description-popover');
+      const alert = container.querySelector<HTMLElement>('[role="alert"]');
 
       assert(input, 'No input');
+      assert(desc, 'No input');
       assert(alert, 'No alert');
 
       expect(input.getAttribute('aria-invalid')).toBe('true');
       expect(input.getAttribute('aria-describedby')).toBe('email-error email-description');
       expect(alert.textContent).toContain('The input is not valid.');
-
-      await window.happyDOM.close();
     });
 
     it('omits aria-invalid and alert when invalid is true without an error-message slot', async () => {
