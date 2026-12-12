@@ -12,6 +12,7 @@
     "./vitest-astro-app": "./vitest-astro-app.ts"
   },
   "devDependencies": {
-    "astro": "catalog:"
+    "astro": "catalog:",
+    "happy-dom": "catalog:"
   }
 }
