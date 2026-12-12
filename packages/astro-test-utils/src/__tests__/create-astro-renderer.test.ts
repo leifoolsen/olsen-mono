@@ -1,0 +1,259 @@
+// packages/astro-test-utils/src/__tests__/render-astro.test.ts
+// @vitest-environment node
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import { render as astroRender, createComponent } from 'astro/runtime/server/index.js';
+import { describe, expect, it, vi } from 'vitest';
+import { createAstroRenderer } from '../create-astro-renderer.ts';
+import { renderAstro } from '../render-astro.ts';
+
+const DummyComponent = createComponent((_result, props: { label?: string }) => {
+  return astroRender`<button type="button">${props.label ?? 'Click'}</button>`;
+}, 'DummyComponent');
+
+const RequiredPropsComponent = createComponent((_result, props: { title: string }) => {
+  return astroRender`<h1>${props.title}</h1>`;
+}, 'RequiredPropsComponent') as AstroComponentFactory &
+  ((result: unknown, props: { title: string }, slots: unknown) => ReturnType<typeof astroRender>);
+
+type OptionNamedProps = { props: string; slots: string; request: string; setup: string };
+
+const OptionNamedPropsComponent = createComponent((_result, props: OptionNamedProps) => {
+  return astroRender`<p>${props.props}|${props.slots}|${props.request}|${props.setup}</p>`;
+}, 'OptionNamedPropsComponent') as AstroComponentFactory &
+  ((result: unknown, props: OptionNamedProps, slots: unknown) => ReturnType<typeof astroRender>);
+
+const requiredPropsTypeChecks = (renderer: ReturnType<typeof createAstroRenderer>) => {
+  // @ts-expect-error Required component props must be supplied.
+  void renderer.render(RequiredPropsComponent);
+  // @ts-expect-error Required component props must not be empty.
+  void renderer.render(RequiredPropsComponent, { props: {} });
+
+  // @ts-expect-error Required component props must be supplied.
+  void renderAstro(RequiredPropsComponent);
+  // @ts-expect-error Required component props must not be empty.
+  void renderAstro(RequiredPropsComponent, {});
+  void renderAstro(RequiredPropsComponent, { title: 'Required' });
+};
+
+void requiredPropsTypeChecks;
+
+describe('createAstroRenderer', () => {
+  it('renders HTML, mounts into document, and runs setup callback', async () => {
+    const { render, cleanup } = createAstroRenderer();
+    const setupSpy = vi.fn();
+    const clickSpy = vi.fn();
+
+    try {
+      const { html, container, document } = await render(DummyComponent, {
+        props: { label: 'Submit' },
+        setup: (mountedDocument) => {
+          setupSpy(mountedDocument);
+          mountedDocument.querySelector('button')?.addEventListener('click', clickSpy);
+        },
+      });
+
+      expect(html).toContain('Submit');
+      expect(container.querySelector('button')).toBe(document.querySelector('button'));
+      expect(setupSpy).toHaveBeenCalledWith(document);
+      expect(setupSpy).toHaveBeenCalledOnce();
+      container.querySelector('button')?.dispatchEvent(new Event('click'));
+      expect(clickSpy).toHaveBeenCalledOnce();
+    } finally {
+      await cleanup();
+    }
+    expect.assertions(5);
+  });
+
+  it('preserves positional props and slots while forwarding standalone context options', async () => {
+    const renderToString = vi.spyOn(AstroContainer.prototype, 'renderToString');
+    const setup = vi.fn();
+    const props: OptionNamedProps = {
+      props: 'props value',
+      slots: 'slots value',
+      request: 'request value',
+      setup: 'setup value',
+    };
+    const slots = { default: '<span>default slot</span>', named: '<em>named slot</em>' };
+    const request = new Request('https://example.com/standalone');
+    let close: () => Promise<void> = async () => {};
+
+    try {
+      const result = await renderAstro(OptionNamedPropsComponent, props, slots, {
+        request,
+        params: { slug: 'standalone' },
+        locals: { testValue: 'local' },
+        routeType: 'page',
+        partial: false,
+        setup,
+      });
+      close = result.close;
+
+      expect(result.html).toContain('props value|slots value|request value|setup value');
+      expect(renderToString).toHaveBeenCalledWith(
+        OptionNamedPropsComponent,
+        expect.objectContaining({
+          props,
+          request,
+          params: { slug: 'standalone' },
+          locals: { testValue: 'local' },
+          routeType: 'page',
+          partial: false,
+        }),
+      );
+      const renderOptions = renderToString.mock.calls[0]?.[1];
+      expect(renderOptions).not.toHaveProperty('setup');
+      expect(Object.keys(renderOptions?.slots ?? {}).sort()).toEqual(['default', 'named']);
+      expect(String(renderOptions?.slots?.default)).toContain('default slot');
+      expect(String(renderOptions?.slots?.named)).toContain('named slot');
+      expect(setup).toHaveBeenCalledWith(result.document);
+    } finally {
+      await close();
+      renderToString.mockRestore();
+    }
+  });
+
+  it('restores original globalThis descriptors after cleanup()', async () => {
+    const originalEvent = globalThis.Event;
+    expect('HTMLElement' in globalThis).toBe(false);
+
+    const { render, cleanup } = createAstroRenderer();
+
+    try {
+      const { window } = await render(DummyComponent);
+
+      expect(globalThis.HTMLElement).toBe(window.HTMLElement);
+      expect(globalThis.HTMLDivElement).toBe(window.HTMLDivElement);
+      expect(globalThis.document).toBe(window.document);
+      expect(globalThis.Event).toBe(window.Event);
+    } finally {
+      await cleanup();
+    }
+
+    expect('HTMLElement' in globalThis).toBe(false);
+    expect('document' in globalThis).toBe(false);
+    expect(globalThis.Event).toBe(originalEvent);
+    expect.assertions(8);
+  });
+
+  it('forwards Astro container options', async () => {
+    const renderToString = vi.spyOn(AstroContainer.prototype, 'renderToString');
+    const { render, cleanup } = createAstroRenderer();
+    const request = new Request('https://example.com/forms?source=test');
+    const setup = vi.fn();
+
+    try {
+      await render(DummyComponent, {
+        props: { label: 'Context' },
+        request,
+        params: { slug: 'form' },
+        locals: { testValue: 'local' },
+        routeType: 'page',
+        partial: false,
+        setup,
+      });
+
+      expect(renderToString).toHaveBeenCalledWith(
+        DummyComponent,
+        expect.objectContaining({
+          request,
+          params: { slug: 'form' },
+          locals: { testValue: 'local' },
+          routeType: 'page',
+          partial: false,
+        }),
+      );
+      expect(renderToString.mock.calls[0]?.[1]).not.toHaveProperty('setup');
+      expect(setup).toHaveBeenCalledOnce();
+    } finally {
+      renderToString.mockRestore();
+      await cleanup();
+    }
+    expect.assertions(3);
+  });
+
+  it('restores the previous active window and closes the window when setup throws', async () => {
+    const { render, cleanup } = createAstroRenderer();
+    const activeRender = await render(DummyComponent);
+    const setupError = new Error('setup failed');
+    let failedWindow: Window | undefined;
+
+    try {
+      await expect(
+        render(DummyComponent, {
+          setup: () => {
+            failedWindow = globalThis.window;
+            throw setupError;
+          },
+        }),
+      ).rejects.toBe(setupError);
+
+      expect(failedWindow?.closed).toBe(true);
+      expect(globalThis.window).toBe(activeRender.window);
+      expect(globalThis.document).toBe(activeRender.document);
+    } finally {
+      await cleanup();
+    }
+
+    expect(activeRender.window.closed).toBe(true);
+    expect('HTMLElement' in globalThis).toBe(false);
+    expect('document' in globalThis).toBe(false);
+    expect.assertions(7);
+  });
+
+  it('preserves the newest active globals when cleanup follows an out-of-order close', async () => {
+    const originalEvent = globalThis.Event;
+    const { render, cleanup } = createAstroRenderer();
+    try {
+      const first = await render(DummyComponent);
+      const second = await render(DummyComponent);
+
+      await first.close();
+
+      expect(globalThis.HTMLElement).toBe(second.window.HTMLElement);
+
+      await cleanup();
+
+      expect(first.window.closed).toBe(true);
+      expect(second.window.closed).toBe(true);
+
+      expect('HTMLElement' in globalThis).toBe(false);
+      expect(globalThis.Event).toBe(originalEvent);
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it('closes multiple rendered windows in LIFO order and restores globals', async () => {
+    const originalEvent = globalThis.Event;
+    const { render, cleanup } = createAstroRenderer();
+    try {
+      const first = await render(DummyComponent, { props: { label: 'First' } });
+      const second = await render(DummyComponent, { props: { label: 'Second' } });
+
+      expect(globalThis.HTMLElement).toBe(second.window.HTMLElement);
+
+      await cleanup();
+
+      expect(first.window.closed).toBe(true);
+      expect(second.window.closed).toBe(true);
+      expect('HTMLElement' in globalThis).toBe(false);
+      expect(globalThis.Event).toBe(originalEvent);
+    } finally {
+      await cleanup();
+    }
+  });
+
+  it('is idempotent when close() and cleanup() are both called', async () => {
+    const { render, cleanup } = createAstroRenderer();
+    try {
+      const { close } = await render(DummyComponent);
+
+      await expect(close()).resolves.toBeUndefined();
+      await expect(close()).resolves.toBeUndefined();
+      await expect(cleanup()).resolves.toBeUndefined();
+    } finally {
+      await cleanup();
+    }
+  });
+});

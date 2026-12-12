@@ -1,10 +1,16 @@
 // @vitest-environment node
-import { renderAstro } from '@olsen-mono/astro-test-utils';
-import { describe, expect, it } from 'vitest';
+import { createAstroRenderer } from '@olsen-mono/astro-test-utils';
+import { afterEach, describe, expect, it } from 'vitest';
 import LinesIcon from '../LinesIcon.astro';
 import type { LineSegment } from '../types';
 
+const { render, cleanup } = createAstroRenderer();
+
 describe('LinesIcon.astro', () => {
+  afterEach(async () => {
+    await cleanup();
+  });
+
   const lines: LineSegment[] = [
     { x1: 4, y1: 12, x2: 20, y2: 12 },
     { x1: 12, y1: 4, x2: 12, y2: 20 },
@@ -14,10 +20,12 @@ describe('LinesIcon.astro', () => {
 
   describe('basic rendering', () => {
     it('should render LinesIcon successfully', async () => {
-      const { container } = await renderAstro(LinesIcon, {
-        name: 'asterisk-icon',
-        lines,
-        class: 'my-svg-icon',
+      const { container } = await render(LinesIcon, {
+        props: {
+          name: 'asterisk-icon',
+          lines,
+          class: 'my-svg-icon',
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -45,10 +53,12 @@ describe('LinesIcon.astro', () => {
     it('defaults to 1em when no size is provided and applies outer stroke-width', async () => {
       const lines = [{ x1: 4, y1: 12, x2: 20, y2: 12 }];
 
-      const { container } = await renderAstro(LinesIcon, {
-        name: 'test-lines',
-        lines,
-        class: 'my-lines',
+      const { container } = await render(LinesIcon, {
+        props: {
+          name: 'test-lines',
+          lines,
+          class: 'my-lines',
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -68,9 +78,11 @@ describe('LinesIcon.astro', () => {
         { x1: 12, y1: 4, x2: 12, y2: 20 },
       ];
 
-      const { container } = await renderAstro(LinesIcon, {
-        lines,
-        name: 'cross',
+      const { container } = await render(LinesIcon, {
+        props: {
+          lines,
+          name: 'cross',
+        },
       });
 
       const svg = container.querySelector('svg');
@@ -80,9 +92,11 @@ describe('LinesIcon.astro', () => {
     });
 
     it('scales line coordinates when airy is true', async () => {
-      const { container } = await renderAstro(LinesIcon, {
-        lines: [{ x1: 4, y1: 12, x2: 20, y2: 12 }],
-        airy: true,
+      const { container } = await render(LinesIcon, {
+        props: {
+          lines: [{ x1: 4, y1: 12, x2: 20, y2: 12 }],
+          airy: true,
+        },
       });
 
       const line = container.querySelector('svg line');
