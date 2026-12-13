@@ -103,11 +103,10 @@ export async function renderAstro<T extends AstroComponentFactory>(
     activateWindow(window);
     await setup?.(document);
 
-    let closed = false;
-    const close = async () => {
-      if (closed) return;
-      closed = true;
-      await closeWindow(window);
+    let closePromise: Promise<void> | undefined;
+    const close = () => {
+      closePromise ??= closeWindow(window);
+      return closePromise;
     };
 
     return {
@@ -118,7 +117,11 @@ export async function renderAstro<T extends AstroComponentFactory>(
       close,
     };
   } catch (error) {
-    await closeWindow(window);
+    try {
+      await closeWindow(window);
+    } catch (closeError) {
+      throw new AggregateError([error, closeError], 'Failed to render Astro component and close its window');
+    }
     throw error;
   }
 }
