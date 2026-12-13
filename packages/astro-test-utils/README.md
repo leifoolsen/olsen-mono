@@ -6,7 +6,7 @@ Utilities for unit- and interaction-testing Astro components in Vitest using Ast
 
 - **Component prop inference** via `ExtractAstroProps<T>` when the imported Astro component's type preserves its declared props.
 - **Full DOM & interaction support** via an isolated Happy DOM `Window` instance per render.
-- **Automatic global lifecycle management** — binds DOM constructors (`HTMLElement`, `Event`, etc.) onto `globalThis` during tests so `instanceof` checks and event dispatching work in Node, and restores original descriptors on cleanup.
+- **Automatic global lifecycle management** — binds DOM element constructors (`HTMLElement`, etc.) onto `globalThis` during tests so `instanceof` checks work in Node, and restores original descriptors on cleanup.
 - **Leak-free cleanup** via `createAstroRenderer()` + `afterEach(cleanup)`.
 
 ## Installation
@@ -32,7 +32,7 @@ Astro's `Container` API does not execute component `<script>` tags during `rende
 into testable TypeScript modules and pass them via the `setup` option.
 
 ```ts
-// packages/astro-forms/src/text-inputs.ts
+// packages/astro-forms/src/text-input.ts
 import { clearFieldError } from './clear-field-error.ts';
 
 export function setupTextInputFields(root: ParentNode = document) {
@@ -75,7 +75,7 @@ Use `createAstroRenderer()` with Vitest's `afterEach(cleanup)` hook to automatic
 ```ts
 // @vitest-environment node
 import { createAstroRenderer } from '@olsen-mono/astro-test-utils';
-import { afterEach, assert, describe, expect, it } from 'vitest';
+import { afterEach, assert, describe, expect, it, vi } from 'vitest';
 import TextInput from '../TextInput.astro';
 import { setupTextInputFields } from '../text-input.ts';
 
@@ -83,13 +83,12 @@ const { render, cleanup } = createAstroRenderer();
 
 // Use a fixture to render the component and setup the test environment
 async function createFixture(props: Record<string, unknown>, slots: Record<string, string> = {}) {
-  const { container, document } = await render(TextInput, {
+  const { container, document, window } = await render(TextInput, {
     props,
     slots,
     setup: setupTextInputFields,
   });
 
-  // Assert all required elements
   const input = container.querySelector<HTMLInputElement>('[data-text-input]');
   assert(input, 'Expected input element');
 
@@ -99,10 +98,12 @@ async function createFixture(props: Record<string, unknown>, slots: Record<strin
   const inputControl = input.closest<HTMLElement>('.form-input-control');
   assert(inputControl, 'Expected input control');
 
-  // Return the fixture
+  vi.stubGlobal('Event', window.Event);
+
   return {
     container,
     document,
+    window,
     input,
     inputControl,
     clearButton: inputGroup.querySelector<HTMLButtonElement>('[data-clear]'),
@@ -115,7 +116,11 @@ async function createFixture(props: Record<string, unknown>, slots: Record<strin
 
 describe('TextInput.astro', () => {
   afterEach(async () => {
-    await cleanup();
+    try {
+      await cleanup();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('links description and error message via aria-describedby when invalid', async () => {
@@ -143,7 +148,7 @@ describe('TextInput.astro', () => {
   });
 
   it('clears value, focuses input, hides alert, and updates aria-describedby when clear button is clicked', async () => {
-    const { document, input, clearButton, alert } = await createFixture(
+    const { document, window, input, clearButton, alert } = await createFixture(
       { id: 'username', label: 'Username', invalid: true, value: 'Lorem Ipsum' },
       {
         description: '<span>Helper text</span>',
@@ -154,8 +159,15 @@ describe('TextInput.astro', () => {
     assert(alert, 'Expected alert element');
     assert(clearButton, 'Expected clear button');
 
+    const inputListener = vi.fn();
+    const changeListener = vi.fn();
+    input.addEventListener('input', inputListener);
+    input.addEventListener('change', changeListener);
+
     clearButton.click();
 
+    expect(inputListener).toHaveBeenCalledOnce();
+    expect(changeListener).toHaveBeenCalledOnce();
     expect(input.value).toBe('');
     expect(document.activeElement).toBe(input);
     expect(input.hasAttribute('aria-invalid')).toBe(false);
@@ -164,6 +176,39 @@ describe('TextInput.astro', () => {
   });
 });
 ```
+
+The component can keep using the normal browser `Event` constructor. The test temporarily substitutes the rendered
+window's constructor while the click synchronously dispatches DOM events, then restores it even if the click throws.
+Keep this scope synchronous: native Node event APIs may fail while the stub is active. `vi.unstubAllGlobals()` also
+restores any other globals stubbed with Vitest. A real-browser test avoids this mixed-realm issue entirely.
+
+### Multiple renders in one test
+
+You can call `render()` more than once in a test using the same renderer. Each call returns its own container and
+window, and the shared `cleanup()` hook closes every window when the test finishes:
+
+```ts
+it('renders two inputs with different ids', async () => {
+  const first = await render(TextInput, {
+    props: { id: 'first', label: 'First' },
+    setup: setupTextInputFields,
+  });
+
+  const second = await render(TextInput, {
+    props: { id: 'second', label: 'Second' },
+    setup: setupTextInputFields,
+  });
+
+  expect(first.container.querySelector('input')?.getAttribute('id')).toBe('first');
+  expect(second.container.querySelector('input')?.getAttribute('id')).toBe('second');
+});
+```
+
+The first container remains available after the second render, but `globalThis` DOM constructors and `document` refer to
+the most recently rendered window. Use each element's own window for cross-window checks and event dispatch. If your
+fixture stubs the global `Event`, rendering another fixture replaces that stub with the later fixture's window; use the
+appropriate window constructor when dispatching events on an earlier fixture. Splitting independent cases into separate
+tests is optional, **but strongly recommended** - it can make failures easier to identify.
 
 ### Standalone: `renderAstro()`
 
@@ -225,7 +270,9 @@ For example, `renderAstro(Component, props, slots, { request, params, locals, ro
 
 ## Caveats
 
+- **Separate API realms:** The helper binds DOM element constructors and `MutationObserver` to `globalThis`. Node's event and fetch APIs, including `Event`, `EventTarget`, `AbortSignal`, `FormData`, `Request`, and `fetch`, remain native. For DOM event dispatch and form serialization in tests, use the active window's constructors (for example, `window.Event` and `window.FormData`); if component code uses the global `Event`, temporarily stub it as shown above. Use Node's `FormData` when constructing a native `Request` or calling `fetch`.
+
 - **Client `<script>` tags:** Astro's `Container` API does not execute component `<script>` tags during `renderToString()`. Extract client behavior into testable TypeScript modules and pass them via the `setup` option.
-- **SVG elements:** In DOM / Happy DOM, `.click()` is only defined on `HTMLElement`. To simulate clicking an `<svg>` element in tests, dispatch a `MouseEvent` (`svg.dispatchEvent(new MouseEvent('click', { bubbles: true }))`).
+- **SVG elements:** In DOM / Happy DOM, `.click()` is only defined on `HTMLElement`. To simulate clicking an `<svg>` element in tests, dispatch a `MouseEvent` from its window (`svg.dispatchEvent(new svg.ownerDocument.defaultView!.MouseEvent('click', { bubbles: true }))`).
 - **Prop inference:** Some workspace `*.astro` declarations type components as `any`; in those cases TypeScript cannot check component props, even though the helper preserves typed props when available.
 - **Concurrency:** Because rendering temporarily binds DOM constructors onto `globalThis`, avoid running tests that share a worker thread with `it.concurrent`.

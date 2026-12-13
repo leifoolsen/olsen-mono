@@ -11,6 +11,7 @@ import type { RenderAstroOptions, RenderAstroOptionsArgs, RenderAstroResult } fr
  */
 export function createAstroRenderer() {
   const activeClosers: Array<() => Promise<void>> = [];
+  const pendingRenders = new Set<Promise<RenderAstroResult>>();
 
   /**
    * Renders an Astro component in a Node / Happy DOM environment.
@@ -19,24 +20,50 @@ export function createAstroRenderer() {
    * @param args Options for rendering the component.
    * @returns An object with the rendered HTML, container, document, window, and close functions.
    */
-  async function render<T extends AstroComponentFactory>(
+  function render<T extends AstroComponentFactory>(
     Component: T,
     ...args: RenderAstroOptionsArgs<T>
   ): Promise<RenderAstroResult> {
     const options = args[0] ?? ({} as RenderAstroOptions<T>);
     const { props, slots, setup, ...containerOptions } = options;
-    const result = await renderAstro(Component, props, slots, { ...containerOptions, setup });
-    activeClosers.push(result.close);
-    return result;
+    const renderPromise = renderAstro(Component, props, slots, { ...containerOptions, setup }).then((result) => {
+      activeClosers.push(result.close);
+      return result;
+    });
+    pendingRenders.add(renderPromise);
+    void renderPromise.then(
+      () => pendingRenders.delete(renderPromise),
+      () => pendingRenders.delete(renderPromise),
+    );
+    return renderPromise;
   }
 
   /**
-   * Cleans up all active renderers.
+   * Cleans up all active renderers in LIFO order. Throws the close error or an AggregateError if multiple closes fail.
+   * Do NOT forget to call this when you are done with the test.
    */
   async function cleanup() {
-    while (activeClosers.length > 0) {
+    const errors: unknown[] = [];
+
+    while (pendingRenders.size > 0 || activeClosers.length > 0) {
+      if (pendingRenders.size > 0) {
+        await Promise.allSettled([...pendingRenders]);
+        continue;
+      }
+
       const close = activeClosers.pop();
-      await close?.();
+      try {
+        await close?.();
+      } catch (error) {
+        errors.push(error);
+      }
+    }
+
+    if (errors.length === 1) {
+      throw errors[0];
+    }
+    if (errors.length > 1) {
+      throw new AggregateError(errors, 'Failed to close one or more Astro renderers');
     }
   }
 

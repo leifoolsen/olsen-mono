@@ -51,11 +51,11 @@ export type RenderAstroWindow = Window & HappyDOMWindowGlobals;
 export type RenderAstroOptions<T extends AstroComponentFactory> = Omit<ContainerRenderOptions, 'props' | 'slots'> &
   PropsOption<T> & {
     slots?: Record<string, string>;
-    setup?: (document: Document) => void;
+    setup?: (document: Document) => void | Promise<void>;
   };
 
 export type RenderAstroContextOptions = Omit<ContainerRenderOptions, 'props' | 'slots'> & {
-  setup?: (document: Document) => void;
+  setup?: (document: Document) => void | Promise<void>;
 };
 
 export type RenderAstroArgs<T extends AstroComponentFactory> =
@@ -75,7 +75,8 @@ export type RenderAstroOptionsArgs<T extends AstroComponentFactory> =
  * @property container - The live body element containing the rendered component.
  * @property document - Represents any web page loaded in the browser.
  * @property window - The Window interface represents a window containing a DOM document.
- * @property close - Closes the Happy DOM window and restores globalThis overrides.
+ * @property close - Closes the Happy DOM window and restores globalThis overrides. Do NOT forget to call this when
+ *                   you are done with the test.
  */
 export type RenderAstroResult = {
   html: string;

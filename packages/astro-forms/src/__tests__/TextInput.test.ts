@@ -1,13 +1,14 @@
 // @vitest-environment node
 import { createAstroRenderer } from '@olsen-mono/astro-test-utils';
-import { afterEach, assert, describe, expect, it } from 'vitest';
+import { afterEach, assert, describe, expect, it, vi } from 'vitest';
 import TextInput from '../TextInput.astro';
 import { setupTextInputFields } from '../text-input.ts';
 
 const { render, cleanup } = createAstroRenderer();
 
+// Use a fixture to render the component and setup the test environment
 async function createFixture(props: Record<string, unknown>, slots: Record<string, string> = {}) {
-  const { container, document } = await render(TextInput, {
+  const { container, document, window } = await render(TextInput, {
     props,
     slots,
     setup: setupTextInputFields,
@@ -22,9 +23,12 @@ async function createFixture(props: Record<string, unknown>, slots: Record<strin
   const inputControl = input.closest<HTMLElement>('.form-input-control');
   assert(inputControl, 'Expected input control');
 
+  vi.stubGlobal('Event', window.Event);
+
   return {
     container,
     document,
+    window,
     input,
     inputControl,
     clearButton: inputGroup.querySelector<HTMLButtonElement>('[data-clear]'),
@@ -37,7 +41,11 @@ async function createFixture(props: Record<string, unknown>, slots: Record<strin
 
 describe('TextInput.astro', () => {
   afterEach(async () => {
-    await cleanup();
+    try {
+      await cleanup();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   describe('WCAG & ARIA rendering', () => {
@@ -108,6 +116,7 @@ describe('TextInput.astro', () => {
       assert(alert, 'Expected alert element');
 
       input.value = 'Arendal';
+
       input.dispatchEvent(new Event('input', { bubbles: true }));
 
       expect(input.hasAttribute('aria-invalid')).toBe(false);
