@@ -93,7 +93,7 @@
       border-color: var(--error-500);
     }
 
-    &:has(:is(:disabled, [readonly], input:placeholder-shown)),
+    &:has(:is(:disabled, [readonly]:not([role="combobox"]), input:placeholder-shown)),
     &:has(select option[value=""]:checked),
     &:has(select):not(:has(select option:checked)) {
       & .form-clear-icon {

@@ -53,8 +53,6 @@ export function createCombobox(input: HTMLInputElement) {
       listboxApi?.deselectAll();
       listboxApi?.filter('');
 
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-      input.dispatchEvent(new Event('change', { bubbles: true }));
       input.focus();
     });
   };
@@ -203,9 +201,6 @@ export function createCombobox(input: HTMLInputElement) {
           detail: data,
         }),
       );
-
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-      input.dispatchEvent(new Event('change', { bubbles: true }));
 
       if (!isMultiSelectable && data) {
         closePopover();
