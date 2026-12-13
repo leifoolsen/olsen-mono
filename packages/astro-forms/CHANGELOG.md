@@ -1,5 +1,12 @@
 # @olsen-mono/astro-forms
 
+## 0.0.18
+
+### Patch Changes
+
+- 451639d: enhance astro-test-utils with improved cleanup and documentation
+- @olsen-mono/astro-svg@0.0.16
+
 ## 0.0.17
 
 ### Patch Changes
