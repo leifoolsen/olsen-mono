@@ -75,7 +75,8 @@ export type RenderAstroOptionsArgs<T extends AstroComponentFactory> =
  * @property container - The live body element containing the rendered component.
  * @property document - Represents any web page loaded in the browser.
  * @property window - The Window interface represents a window containing a DOM document.
- * @property close - Closes the Happy DOM window and restores globalThis overrides.
+ * @property close - Closes the Happy DOM window and restores globalThis overrides. Do NOT forget to call this when
+ *                   you are done with the test.
  */
 export type RenderAstroResult = {
   html: string;

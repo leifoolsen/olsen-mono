@@ -31,7 +31,7 @@ export function createAstroRenderer() {
   }
 
   /**
-   * Cleans up all active renderers.
+   * Cleans up all active renderers. Do NOT forget to call this when you are done with the test.
    */
   async function cleanup() {
     while (activeClosers.length > 0) {
