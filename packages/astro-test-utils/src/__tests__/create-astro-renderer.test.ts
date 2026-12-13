@@ -49,6 +49,16 @@ function rejectCloseAfterClosing(window: RenderAstroWindow, error: Error) {
   });
 }
 
+function createDeferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((resolvePromise, rejectPromise) => {
+    resolve = resolvePromise;
+    reject = rejectPromise;
+  });
+  return { promise, resolve, reject };
+}
+
 describe('createAstroRenderer', () => {
   it('renders HTML, mounts into document, and runs setup callback', async () => {
     const { render, cleanup } = createAstroRenderer();
@@ -145,6 +155,137 @@ describe('createAstroRenderer', () => {
     expect('document' in globalThis).toBe(false);
     expect(globalThis.Event).toBe(originalEvent);
     expect.assertions(8);
+  });
+
+  it('waits for an in-flight render before closing its window and restoring globals', async () => {
+    const originalEvent = globalThis.Event;
+    const { render, cleanup } = createAstroRenderer();
+    const setupStarted = createDeferred<void>();
+    const finishSetup = createDeferred<void>();
+    let cleanupResolved = false;
+    const renderPromise = render(DummyComponent, {
+      setup: async () => {
+        setupStarted.resolve();
+        await finishSetup.promise;
+      },
+    });
+
+    try {
+      await setupStarted.promise;
+
+      const cleanupPromise = cleanup().then(() => {
+        cleanupResolved = true;
+      });
+      await Promise.resolve();
+
+      expect(cleanupResolved).toBe(false);
+
+      finishSetup.resolve();
+      const result = await renderPromise;
+      await cleanupPromise;
+
+      expect(result.window.closed).toBe(true);
+      expect('HTMLElement' in globalThis).toBe(false);
+      expect(globalThis.Event).toBe(originalEvent);
+    } finally {
+      finishSetup.resolve();
+      const result = await renderPromise;
+      await cleanup();
+      await result.close();
+    }
+  });
+
+  it('continues waiting for renders started while cleanup is closing windows', async () => {
+    const { render, cleanup } = createAstroRenderer();
+    const first = await render(DummyComponent);
+    const happyDOM = (first.window as unknown as HappyDOMWindow).happyDOM;
+    const close = happyDOM.close.bind(happyDOM);
+    const closeStarted = createDeferred<void>();
+    const finishClose = createDeferred<void>();
+    const closeSpy = vi.spyOn(happyDOM, 'close').mockImplementation(async (...args) => {
+      closeStarted.resolve();
+      await finishClose.promise;
+      await close(...args);
+    });
+    const setupStarted = createDeferred<void>();
+    const finishSetup = createDeferred<void>();
+    let secondRender: ReturnType<typeof render> | undefined;
+    let cleanupResolved = false;
+
+    try {
+      const cleanupPromise = cleanup().then(() => {
+        cleanupResolved = true;
+      });
+      await closeStarted.promise;
+
+      secondRender = render(DummyComponent, {
+        setup: async () => {
+          setupStarted.resolve();
+          await finishSetup.promise;
+        },
+      });
+      await setupStarted.promise;
+      finishClose.resolve();
+      await Promise.resolve();
+
+      expect(cleanupResolved).toBe(false);
+
+      finishSetup.resolve();
+      const second = await secondRender;
+      await cleanupPromise;
+
+      expect(first.window.closed).toBe(true);
+      expect(second.window.closed).toBe(true);
+      expect('HTMLElement' in globalThis).toBe(false);
+    } finally {
+      finishClose.resolve();
+      finishSetup.resolve();
+      const second = await secondRender?.catch(() => undefined);
+      await second?.close();
+      closeSpy.mockRestore();
+      await cleanup();
+    }
+  });
+
+  it('waits for a failed in-flight render without rejecting cleanup', async () => {
+    const originalEvent = globalThis.Event;
+    const { render, cleanup } = createAstroRenderer();
+    const setupStarted = createDeferred<void>();
+    const finishSetup = createDeferred<void>();
+    const setupError = new Error('setup failed');
+    let failedWindow: RenderAstroWindow | undefined;
+    let cleanupResolved = false;
+    const renderPromise = render(DummyComponent, {
+      setup: async () => {
+        failedWindow = globalThis.window as unknown as RenderAstroWindow;
+        setupStarted.resolve();
+        await finishSetup.promise;
+        throw setupError;
+      },
+    });
+
+    try {
+      await setupStarted.promise;
+
+      const cleanupPromise = cleanup().then(() => {
+        cleanupResolved = true;
+      });
+      await Promise.resolve();
+
+      expect(cleanupResolved).toBe(false);
+
+      finishSetup.resolve();
+      await expect(renderPromise).rejects.toBe(setupError);
+      await expect(cleanupPromise).resolves.toBeUndefined();
+
+      expect(failedWindow?.closed).toBe(true);
+      expect('HTMLElement' in globalThis).toBe(false);
+      expect(globalThis.Event).toBe(originalEvent);
+    } finally {
+      finishSetup.resolve();
+      await renderPromise.catch(() => undefined);
+      await cleanup();
+    }
   });
 
   it('forwards Astro container options', async () => {

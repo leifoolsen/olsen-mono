@@ -11,6 +11,7 @@ import type { RenderAstroOptions, RenderAstroOptionsArgs, RenderAstroResult } fr
  */
 export function createAstroRenderer() {
   const activeClosers: Array<() => Promise<void>> = [];
+  const pendingRenders = new Set<Promise<RenderAstroResult>>();
 
   /**
    * Renders an Astro component in a Node / Happy DOM environment.
@@ -19,15 +20,22 @@ export function createAstroRenderer() {
    * @param args Options for rendering the component.
    * @returns An object with the rendered HTML, container, document, window, and close functions.
    */
-  async function render<T extends AstroComponentFactory>(
+  function render<T extends AstroComponentFactory>(
     Component: T,
     ...args: RenderAstroOptionsArgs<T>
   ): Promise<RenderAstroResult> {
     const options = args[0] ?? ({} as RenderAstroOptions<T>);
     const { props, slots, setup, ...containerOptions } = options;
-    const result = await renderAstro(Component, props, slots, { ...containerOptions, setup });
-    activeClosers.push(result.close);
-    return result;
+    const renderPromise = renderAstro(Component, props, slots, { ...containerOptions, setup }).then((result) => {
+      activeClosers.push(result.close);
+      return result;
+    });
+    pendingRenders.add(renderPromise);
+    void renderPromise.then(
+      () => pendingRenders.delete(renderPromise),
+      () => pendingRenders.delete(renderPromise),
+    );
+    return renderPromise;
   }
 
   /**
@@ -37,7 +45,12 @@ export function createAstroRenderer() {
   async function cleanup() {
     const errors: unknown[] = [];
 
-    while (activeClosers.length > 0) {
+    while (pendingRenders.size > 0 || activeClosers.length > 0) {
+      if (pendingRenders.size > 0) {
+        await Promise.allSettled([...pendingRenders]);
+        continue;
+      }
+
       const close = activeClosers.pop();
       try {
         await close?.();
