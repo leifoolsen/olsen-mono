@@ -109,7 +109,7 @@ export async function renderAstro<T extends AstroComponentFactory>(
 
     const document = window.document as unknown as Document;
     activateWindow(window);
-    setup?.(document);
+    await setup?.(document);
 
     let closed = false;
     const close = async () => {

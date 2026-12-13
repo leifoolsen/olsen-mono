@@ -51,11 +51,11 @@ export type RenderAstroWindow = Window & HappyDOMWindowGlobals;
 export type RenderAstroOptions<T extends AstroComponentFactory> = Omit<ContainerRenderOptions, 'props' | 'slots'> &
   PropsOption<T> & {
     slots?: Record<string, string>;
-    setup?: (document: Document) => void;
+    setup?: (document: Document) => void | Promise<void>;
   };
 
 export type RenderAstroContextOptions = Omit<ContainerRenderOptions, 'props' | 'slots'> & {
-  setup?: (document: Document) => void;
+  setup?: (document: Document) => void | Promise<void>;
 };
 
 export type RenderAstroArgs<T extends AstroComponentFactory> =
