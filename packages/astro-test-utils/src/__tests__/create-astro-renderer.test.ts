@@ -3,9 +3,11 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import { render as astroRender, createComponent } from 'astro/runtime/server/index.js';
+import type { Window as HappyDOMWindow } from 'happy-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { createAstroRenderer } from '../create-astro-renderer.ts';
 import { renderAstro } from '../render-astro.ts';
+import type { RenderAstroWindow } from '../types.ts';
 
 const DummyComponent = createComponent((_result, props: { label?: string }) => {
   return astroRender`<button type="button">${props.label ?? 'Click'}</button>`;
@@ -37,6 +39,15 @@ const requiredPropsTypeChecks = (renderer: ReturnType<typeof createAstroRenderer
 };
 
 void requiredPropsTypeChecks;
+
+function rejectCloseAfterClosing(window: RenderAstroWindow, error: Error) {
+  const happyDOM = (window as unknown as HappyDOMWindow).happyDOM;
+  const close = happyDOM.close.bind(happyDOM);
+  return vi.spyOn(happyDOM, 'close').mockImplementation(async (...args) => {
+    await close(...args);
+    throw error;
+  });
+}
 
 describe('createAstroRenderer', () => {
   it('renders HTML, mounts into document, and runs setup callback', async () => {
@@ -240,6 +251,64 @@ describe('createAstroRenderer', () => {
       expect('HTMLElement' in globalThis).toBe(false);
       expect(globalThis.Event).toBe(originalEvent);
     } finally {
+      await cleanup();
+    }
+  });
+
+  it('continues closing windows after one close fails and restores globals', async () => {
+    const originalEvent = globalThis.Event;
+    const originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
+    const { render, cleanup } = createAstroRenderer();
+    let closeSpy: ReturnType<typeof rejectCloseAfterClosing> | undefined;
+
+    try {
+      const first = await render(DummyComponent);
+      const second = await render(DummyComponent);
+      const closeError = new Error('second close failed');
+      closeSpy = rejectCloseAfterClosing(second.window, closeError);
+
+      await expect(cleanup()).rejects.toBe(closeError);
+
+      expect(first.window.closed).toBe(true);
+      expect(second.window.closed).toBe(true);
+      expect(Object.getOwnPropertyDescriptor(globalThis, 'window')).toEqual(originalWindow);
+      expect(globalThis.Event).toBe(originalEvent);
+    } finally {
+      closeSpy?.mockRestore();
+      await cleanup();
+    }
+  });
+
+  it('aggregates multiple close failures after attempting every close', async () => {
+    const originalEvent = globalThis.Event;
+    const originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
+    const { render, cleanup } = createAstroRenderer();
+    const closeSpies: Array<ReturnType<typeof rejectCloseAfterClosing>> = [];
+
+    try {
+      const first = await render(DummyComponent);
+      const second = await render(DummyComponent);
+      const firstError = new Error('first close failed');
+      const secondError = new Error('second close failed');
+      closeSpies.push(rejectCloseAfterClosing(first.window, firstError));
+      closeSpies.push(rejectCloseAfterClosing(second.window, secondError));
+
+      let cleanupError: unknown;
+      try {
+        await cleanup();
+      } catch (error) {
+        cleanupError = error;
+      }
+
+      expect(cleanupError).toBeInstanceOf(AggregateError);
+      expect((cleanupError as AggregateError).errors).toEqual([secondError, firstError]);
+      expect(first.window.closed).toBe(true);
+      expect(second.window.closed).toBe(true);
+      expect(Object.getOwnPropertyDescriptor(globalThis, 'window')).toEqual(originalWindow);
+      expect(globalThis.Event).toBe(originalEvent);
+    } finally {
+      // biome-ignore lint/suspicious/useIterableCallbackReturn: Accepting the iterable callback return is intentional here.
+      closeSpies.forEach((closeSpy) => closeSpy.mockRestore());
       await cleanup();
     }
   });

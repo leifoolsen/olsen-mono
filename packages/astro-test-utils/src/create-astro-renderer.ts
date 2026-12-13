@@ -31,12 +31,26 @@ export function createAstroRenderer() {
   }
 
   /**
-   * Cleans up all active renderers. Do NOT forget to call this when you are done with the test.
+   * Cleans up all active renderers in LIFO order. Throws the close error or an AggregateError if multiple closes fail.
+   * Do NOT forget to call this when you are done with the test.
    */
   async function cleanup() {
+    const errors: unknown[] = [];
+
     while (activeClosers.length > 0) {
       const close = activeClosers.pop();
-      await close?.();
+      try {
+        await close?.();
+      } catch (error) {
+        errors.push(error);
+      }
+    }
+
+    if (errors.length === 1) {
+      throw errors[0];
+    }
+    if (errors.length > 1) {
+      throw new AggregateError(errors, 'Failed to close one or more Astro renderers');
     }
   }
 
