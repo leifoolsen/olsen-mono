@@ -182,6 +182,34 @@ window's constructor while the click synchronously dispatches DOM events, then r
 Keep this scope synchronous: native Node event APIs may fail while the stub is active. `vi.unstubAllGlobals()` also
 restores any other globals stubbed with Vitest. A real-browser test avoids this mixed-realm issue entirely.
 
+### Multiple renders in one test
+
+You can call `render()` more than once in a test using the same renderer. Each call returns its own container and
+window, and the shared `cleanup()` hook closes every window when the test finishes:
+
+```ts
+it('renders two inputs with different ids', async () => {
+  const first = await render(TextInput, {
+    props: { id: 'first', label: 'First' },
+    setup: setupTextInputFields,
+  });
+
+  const second = await render(TextInput, {
+    props: { id: 'second', label: 'Second' },
+    setup: setupTextInputFields,
+  });
+
+  expect(first.container.querySelector('input')?.getAttribute('id')).toBe('first');
+  expect(second.container.querySelector('input')?.getAttribute('id')).toBe('second');
+});
+```
+
+The first container remains available after the second render, but `globalThis` DOM constructors and `document` refer to
+the most recently rendered window. Use each element's own window for cross-window checks and event dispatch. If your
+fixture stubs the global `Event`, rendering another fixture replaces that stub with the later fixture's window; use the
+appropriate window constructor when dispatching events on an earlier fixture. Splitting independent cases into separate
+tests is optional, **but strongly recommended** - it can make failures easier to identify.
+
 ### Standalone: `renderAstro()`
 
 For one-off renders without `createAstroRenderer()`, call `close()` manually in a `try / finally` block:
