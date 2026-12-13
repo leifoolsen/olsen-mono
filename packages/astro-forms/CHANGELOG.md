@@ -1,5 +1,11 @@
 # @olsen-mono/astro-forms
 
+## 0.0.19
+
+### Patch Changes
+
+- a30cd3e: Corrected CSS so that clear button is shown for combobox select. Remed event emittes that interfered with input change listener.
+
 ## 0.0.18
 
 ### Patch Changes
