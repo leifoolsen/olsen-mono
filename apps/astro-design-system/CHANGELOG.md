@@ -1,5 +1,13 @@
 # astro-htmx
 
+## 0.0.31
+
+### Patch Changes
+
+- Updated dependencies [451639d]
+  - @olsen-mono/astro-forms@0.0.18
+  - @olsen-mono/astro-svg@0.0.16
+
 ## 0.0.30
 
 ### Patch Changes

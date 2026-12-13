@@ -1,5 +1,11 @@
 # @olsen-mono/astro-test-utils
 
+## 0.0.7
+
+### Patch Changes
+
+- 451639d: enhance astro-test-utils with improved cleanup and documentation
+
 ## 0.0.6
 
 ### Patch Changes
