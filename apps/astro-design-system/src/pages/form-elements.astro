@@ -712,7 +712,7 @@ import ToggleSwitch from '@olsen-mono/astro-forms/ToggleSwitch.astro';
           });
         </script>
         <Combobox id="combobox2" placeholder="Start typing to filter..." label="Select a land animal">
-          <Listbox id="combobox2-options" slot="options">
+          <Listbox id="combobox2-options" slot="options" bordered>
             <ListboxGroup>
               <ListboxOption id="cb2-option-1" name="land" value="cat">
                 Cat
@@ -734,7 +734,7 @@ import ToggleSwitch from '@olsen-mono/astro-forms/ToggleSwitch.astro';
         </Combobox>
 
         <Combobox id="combobox3" placeholder="Start typing to filter..." label="Multi selectable combobox">
-          <Listbox id="combobox3-options" slot="options" multiSelectable>
+          <Listbox id="combobox3-options" slot="options" multiSelectable bordered>
             <ListboxGroup>
               <Fragment slot="label">
                 <span>Land Animals</span>
@@ -839,7 +839,7 @@ import ToggleSwitch from '@olsen-mono/astro-forms/ToggleSwitch.astro';
         <Combobox id="combobox4" placeholder="Select a bird..." label="Select only" readonly>
           <span slot="description">Description of the select only</span>
 
-          <Listbox id="combobox4-options" slot="options">
+          <Listbox id="combobox4-options" slot="options" bordered>
             <ListboxGroup>
               <ListboxOption id="cb4-option-1" name="bird" value="falcon">
                 Falcon
@@ -870,7 +870,7 @@ import ToggleSwitch from '@olsen-mono/astro-forms/ToggleSwitch.astro';
         </Combobox>
 
         <Combobox id="combobox5" placeholder="Select a bird..." label="Disabled combobox" disabled>
-          <Listbox id="combobox5-options" slot="options">
+          <Listbox id="combobox5-options" slot="options" bordered>
             <ListboxGroup>
               <ListboxOption id="cb5-option-1" name="bird" value="falcon">
                 Falcon
@@ -898,7 +898,7 @@ import ToggleSwitch from '@olsen-mono/astro-forms/ToggleSwitch.astro';
         </Combobox>
 
         <Combobox id="combobox6" placeholder="Select a bird..." label="Invalid combobox" invalid>
-          <Listbox id="combobox6-options" slot="options">
+          <Listbox id="combobox6-options" slot="options" bordered>
             <ListboxGroup>
               <ListboxOption id="cb6-option-1" name="bird" value="falcon" aria-selected="true">
                 Falcon
