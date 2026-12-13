@@ -1,5 +1,6 @@
 // packages/astro-test-utils/src/__tests__/render-astro.test.ts
 // @vitest-environment node
+import { createServer } from 'node:http';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import { render as astroRender, createComponent } from 'astro/runtime/server/index.js';
@@ -7,7 +8,7 @@ import type { Window as HappyDOMWindow } from 'happy-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { createAstroRenderer } from '../create-astro-renderer.ts';
 import { renderAstro } from '../render-astro.ts';
-import type { RenderAstroWindow } from '../types.ts';
+import type { RenderAstroWindow } from '../types.js';
 
 const DummyComponent = createComponent((_result, props: { label?: string }) => {
   return astroRender`<button type="button">${props.label ?? 'Click'}</button>`;
@@ -66,7 +67,7 @@ describe('createAstroRenderer', () => {
     const clickSpy = vi.fn();
 
     try {
-      const { html, container, document } = await render(DummyComponent, {
+      const { html, container, document, window } = await render(DummyComponent, {
         props: { label: 'Submit' },
         setup: (mountedDocument) => {
           setupSpy(mountedDocument);
@@ -78,7 +79,7 @@ describe('createAstroRenderer', () => {
       expect(container.querySelector('button')).toBe(document.querySelector('button'));
       expect(setupSpy).toHaveBeenCalledWith(document);
       expect(setupSpy).toHaveBeenCalledOnce();
-      container.querySelector('button')?.dispatchEvent(new Event('click'));
+      container.querySelector('button')?.dispatchEvent(new window.Event('click'));
       expect(clickSpy).toHaveBeenCalledOnce();
     } finally {
       await cleanup();
@@ -146,7 +147,7 @@ describe('createAstroRenderer', () => {
       expect(globalThis.HTMLElement).toBe(window.HTMLElement);
       expect(globalThis.HTMLDivElement).toBe(window.HTMLDivElement);
       expect(globalThis.document).toBe(window.document);
-      expect(globalThis.Event).toBe(window.Event);
+      expect(globalThis.Event).toBe(originalEvent);
     } finally {
       await cleanup();
     }
@@ -155,6 +156,84 @@ describe('createAstroRenderer', () => {
     expect('document' in globalThis).toBe(false);
     expect(globalThis.Event).toBe(originalEvent);
     expect.assertions(8);
+  });
+
+  it('keeps Node event and request globals native while window constructors handle DOM events and forms', async () => {
+    const nativeGlobals = {
+      Event: globalThis.Event,
+      EventTarget: globalThis.EventTarget,
+      AbortSignal: globalThis.AbortSignal,
+      FormData: globalThis.FormData,
+      Request: globalThis.Request,
+      fetch: globalThis.fetch,
+    };
+    const { render, cleanup } = createAstroRenderer();
+    const server = createServer((_request, response) => {
+      response.end('received');
+    });
+
+    try {
+      const { window, document } = await render(DummyComponent);
+
+      expect(globalThis.Event).toBe(nativeGlobals.Event);
+      expect(globalThis.EventTarget).toBe(nativeGlobals.EventTarget);
+      expect(globalThis.AbortSignal).toBe(nativeGlobals.AbortSignal);
+      expect(globalThis.FormData).toBe(nativeGlobals.FormData);
+      expect(globalThis.Request).toBe(nativeGlobals.Request);
+      expect(globalThis.fetch).toBe(nativeGlobals.fetch);
+
+      const target = new EventTarget();
+      const eventListener = vi.fn();
+      target.addEventListener('native-event', eventListener);
+      expect(() => target.dispatchEvent(new Event('native-event'))).not.toThrow();
+      expect(eventListener).toHaveBeenCalledOnce();
+
+      const controller = new AbortController();
+      const abortListener = vi.fn();
+      controller.signal.addEventListener('abort', abortListener);
+      controller.abort();
+      expect(abortListener).toHaveBeenCalledOnce();
+
+      const form = document.createElement('form');
+      form.innerHTML = '<input name="browserField" value="browser value">';
+      const browserFormData = new window.FormData(form);
+      expect(browserFormData.get('browserField')).toBe('browser value');
+
+      const button = document.querySelector('button');
+      const clickListener = vi.fn();
+      button?.addEventListener('click', clickListener);
+      button?.dispatchEvent(new window.Event('click'));
+      expect(clickListener).toHaveBeenCalledOnce();
+
+      const formData = new FormData();
+      formData.append('field', 'value');
+      const request = new Request('http://127.0.0.1/', { method: 'POST', body: formData });
+      expect((await request.formData()).get('field')).toBe('value');
+
+      await new Promise<void>((resolve, reject) => {
+        server.once('error', reject);
+        server.listen(0, '127.0.0.1', resolve);
+      });
+      const address = server.address();
+      if (!address || typeof address === 'string') throw new Error('Expected an ephemeral HTTP server port');
+
+      const response = await fetch(
+        new Request(`http://127.0.0.1:${address.port}/`, { method: 'POST', body: formData }),
+      );
+      expect(await response.text()).toBe('received');
+    } finally {
+      await cleanup();
+      if (server.listening) {
+        await new Promise<void>((resolve, reject) => {
+          server.close((error) => (error ? reject(error) : resolve()));
+        });
+      }
+    }
+
+    expect(globalThis.Event).toBe(nativeGlobals.Event);
+    expect(globalThis.FormData).toBe(nativeGlobals.FormData);
+    expect(globalThis.Request).toBe(nativeGlobals.Request);
+    expect(globalThis.fetch).toBe(nativeGlobals.fetch);
   });
 
   it('waits for an in-flight render before closing its window and restoring globals', async () => {

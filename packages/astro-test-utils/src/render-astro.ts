@@ -21,14 +21,6 @@ const GLOBAL_KEYS = [
   'HTMLLabelElement',
   'SVGElement',
   'SVGSVGElement',
-  'Event',
-  'MouseEvent',
-  'KeyboardEvent',
-  'CustomEvent',
-  'FocusEvent',
-  'InputEvent',
-  'SubmitEvent',
-  'FormData',
   'MutationObserver',
 ] as const satisfies ReadonlyArray<keyof Window>;
 
