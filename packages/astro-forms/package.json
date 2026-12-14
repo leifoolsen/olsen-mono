@@ -76,9 +76,7 @@
     "@olsen-mono/core-utils": "workspace:*"
   },
   "devDependencies": {
-    "@olsen-mono/astro-svg": "workspace:*",
     "@olsen-mono/astro-test-utils": "workspace:*",
-    "@olsen-mono/core-utils": "workspace:*",
     "@olsen-mono/css-to-dts": "workspace:*",
     "@types/node": "catalog:",
     "astro": "catalog:",

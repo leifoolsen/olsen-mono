@@ -26,7 +26,10 @@ export function createAstroRenderer() {
   ): Promise<RenderAstroResult> {
     const options = args[0] ?? ({} as RenderAstroOptions<T>);
     const { props, slots, setup, ...containerOptions } = options;
-    const renderPromise = renderAstro(Component, props, slots, { ...containerOptions, setup }).then((result) => {
+    const renderPromise = renderAstro(
+      Component,
+      ...([props, slots, { ...containerOptions, setup }] as import('./types.js').RenderAstroArgs<T>),
+    ).then((result) => {
       activeClosers.push(result.close);
       return result;
     });

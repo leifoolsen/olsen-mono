@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { createAstroRenderer } from '@olsen-mono/astro-test-utils';
-import { afterEach, assert, describe, expect, it, vi } from 'vitest';
+import { afterEach, assert, describe, expect, it } from 'vitest';
 import TextInput from '../TextInput.astro';
 import { setupTextInputFields } from '../text-input.ts';
 
@@ -23,8 +23,6 @@ async function createFixture(props: Record<string, unknown>, slots: Record<strin
   const inputControl = input.closest<HTMLElement>('.form-input-control');
   assert(inputControl, 'Expected input control');
 
-  vi.stubGlobal('Event', window.Event);
-
   return {
     container,
     document,
@@ -41,11 +39,7 @@ async function createFixture(props: Record<string, unknown>, slots: Record<strin
 
 describe('TextInput.astro', () => {
   afterEach(async () => {
-    try {
-      await cleanup();
-    } finally {
-      vi.unstubAllGlobals();
-    }
+    await cleanup();
   });
 
   describe('WCAG & ARIA rendering', () => {
