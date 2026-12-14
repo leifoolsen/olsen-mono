@@ -66,7 +66,7 @@ if (!label && Astro.slots.has('label')) {
     <!-- biome-ignore lint/a11y/useAriaPropsSupportedByRole: aria-expanded is ok here -->
     <input
       aria-controls={resultsPopoverId}
-      aria-describedby={describedByList ?? undefined}
+      aria-describedby={describedByList || undefined}
       aria-expanded={ariaExpanded}
       aria-invalid={rawInvalid ? 'true' : undefined}
       aria-multiselectable="false"

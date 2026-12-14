@@ -51,7 +51,7 @@ if (!label && Astro.slots.has('label')) {
 
   <InputControl>
     <input
-      aria-describedby={describedByList ?? undefined}
+      aria-describedby={describedByList || undefined}
       aria-invalid={rawInvalid ? 'true' : undefined}
       class="form-checkbox-input"
       data-checkbox-input

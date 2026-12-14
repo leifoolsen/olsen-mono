@@ -45,7 +45,7 @@ const numberInputId = `${id}-number`;
 
   <InputControl>
     <input
-      aria-describedby={describedByList}
+      aria-describedby={describedByList || undefined}
       class="form-range-input"
       type="range"
       id={id}
@@ -59,7 +59,7 @@ const numberInputId = `${id}-number`;
     />
 
     <input
-      aria-describedby={describedByList}
+      aria-describedby={describedByList || undefined}
       aria-label="Range input value"
       class="form-text-input form-range-number-input"
       type="number"
