@@ -1,5 +1,14 @@
 # @olsen-mono/astro-test-utils
 
+## 0.0.8
+
+### Patch Changes
+
+- 1d2deae: - astro-test-utils now automatically exposes Happy DOM event and form constructors (Event, MouseEvent, FormData, etc.) through globalThis.
+  - Cleanup restores original globals and correctly handles multiple rendered windows.
+  - Tests and README examples remove manual vi.stubGlobal/unstubAllGlobals setup.
+  - Unused dependencies were removed from astro-forms.
+
 ## 0.0.7
 
 ### Patch Changes
