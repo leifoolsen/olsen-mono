@@ -37,7 +37,6 @@ assertValidSlots(Astro.slots, ['description', 'error-message', 'label'], 'TextIn
 
 const hasLabel = !!label || Astro.slots.has('label');
 const rawInvalid = invalid ?? (ariaInvalid === true || ariaInvalid === 'true');
-const errorMessageContent = Astro.slots.has('error-message') ? await Astro.slots.render('error-message') : '';
 const hasErrorMessage = rawInvalid && Astro.slots.has('error-message');
 const errorId = hasErrorMessage ? `${id}-error` : undefined;
 const descriptionId = Astro.slots.has('description') ? `${id}-description` : undefined;
@@ -79,7 +78,7 @@ if (!label && Astro.slots.has('label')) {
 
   {hasErrorMessage && (
     <ErrorMessage id={errorId}>
-      <Fragment set:html={errorMessageContent} />
+      <slot name="error-message" />
     </ErrorMessage>
   )}
 </InputGroup>
