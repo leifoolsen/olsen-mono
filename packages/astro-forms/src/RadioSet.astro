@@ -8,6 +8,7 @@ import './checkbox-radio.css';
 
 type Props = HTMLAttributes<'fieldset'> & {
   id: string;
+  /** Provide a non-empty error-message slot when invalid unless the error is described externally. */
   invalid?: boolean;
   name: string;
   layout?: 'stack' | 'inline';
@@ -37,8 +38,8 @@ assertValidSlots(Astro.slots, ['error-message', 'legend'], 'RadioGroup');
 
 const hasLegend = !!legend || Astro.slots.has('legend');
 const rawInvalid = invalid ?? (ariaInvalid === true || ariaInvalid === 'true');
-const errorMessageContent = Astro.slots.has('error-message') ? (await Astro.slots.render('error-message')).trim() : '';
-const hasErrorMessage = rawInvalid && errorMessageContent.length > 0;
+const errorMessageContent = Astro.slots.has('error-message') ? await Astro.slots.render('error-message') : '';
+const hasErrorMessage = rawInvalid && Astro.slots.has('error-message');
 const errorId = hasErrorMessage ? `${id}-error` : undefined;
 const describedByList = [errorId, ariaDescribedBy].filter(Boolean).join(' ');
 
@@ -50,7 +51,7 @@ if (!legend && Astro.slots.has('legend')) {
 
 <fieldset
   aria-describedby={describedByList ?? undefined}
-  aria-invalid={hasErrorMessage ? 'true' : undefined}
+  aria-invalid={rawInvalid ? 'true' : undefined}
   aria-required={required ?? ariaRequired ?? undefined}
   class:list={['form-radio-set', `form-legend-${legendPosition}`, className]}
   data-radio-set
