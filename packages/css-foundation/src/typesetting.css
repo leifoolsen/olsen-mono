@@ -232,15 +232,18 @@ html {
   object,
   [contenteditable],
   [tabindex],
-  [data-focus-ring]:not(:has(:is([type="checkbox"], [type="radio"])))
+  [data-focus-ring]:not(:has(:is(input[type="checkbox"], input[type="radio"])))
 ):is(:focus-visible, :has(:focus-visible)) {
-  outline: var(--outline-offset) auto oklch(from AccentColor l c h / 90%);
-  outline-offset: var(--outline-size);
+  --_ring-gap: var(--outline-size);
+  --_ring-width: var(--outline-offset);
+
+  outline: var(--_ring-width) auto oklch(from AccentColor l c h / 90%);
+  outline-offset: var(--_ring-gap);
 
   /* Subtle two-tone backing (65% raw-contrast) + tight ambient glow */
   box-shadow:
-    0 0 0 var(--outline-size) var(--swatch-color),
-    0 0 0 calc(var(--outline-size) + var(--outline-offset)) oklch(from var(--raw-contrast) l c h / 65%),
+    0 0 0 var(--_ring-gap) var(--swatch-color),
+    0 0 0 calc(var(--_ring-gap) + var(--_ring-width)) oklch(from var(--raw-contrast) l c h / 65%),
     0 0 6px 1px oklch(from AccentColor l c h / 45%);
 
   transition:
@@ -248,6 +251,12 @@ html {
     background-color 0.2s ease,
     outline-color 0.2s,
     box-shadow 0.2s;
+}
+
+/* Compact scale for small controls (checkbox & radio) */
+:where(input[type="checkbox"], input[type="radio"], input[role="switch"]):focus-visible {
+  --_ring-gap: calc(var(--outline-size) * 0.8);
+  --_ring-width: calc(var(--outline-offset) * 0.8);
 }
 
 /* Webkit / Safari fallback */
@@ -276,7 +285,6 @@ html {
       <input /> <!-- This element vil not have it's own focus ring. -->
     </div>
 --- */
-
 :where([data-focus-ring]) {
   & :is(input:not(:is([type="checkbox"], [type="radio"])), select, textarea, button):focus-visible {
     outline: none;

@@ -23,7 +23,7 @@
     }
 
     &:has(:is([type="radio"], [role="switch"])) {
-      border-radius: 50%;
+      border-radius: calc(infinity * 1px);
     }
 
     &:has([type="range"]) {
