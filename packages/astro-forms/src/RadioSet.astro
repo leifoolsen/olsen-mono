@@ -102,7 +102,7 @@ if (!legend && Astro.slots.has('legend')) {
 </fieldset>
 
 <script>
-  function clearFiedldsetError(event: Event) {
+  function clearFieldsetError(event: Event) {
     const target = event.target;
     if (!(target instanceof HTMLElement)) return;
 
@@ -166,8 +166,8 @@ if (!legend && Astro.slots.has('legend')) {
         }
       }
 
-      radioSet.addEventListener('input', clearFiedldsetError);
-      radioSet.addEventListener('change', clearFiedldsetError);
+      radioSet.addEventListener('input', clearFieldsetError);
+      radioSet.addEventListener('change', clearFieldsetError);
 
       radioSet.setAttribute('data-initialized', 'true');
     }
