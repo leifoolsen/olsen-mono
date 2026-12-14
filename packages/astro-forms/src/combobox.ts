@@ -70,6 +70,8 @@ export function createCombobox(input: HTMLInputElement) {
       }
     });
 
+    input.addEventListener('ui:combobox-change', clearFieldError);
+
     input.addEventListener('input', (e) => {
       clearFieldError(e);
       openPopover();
