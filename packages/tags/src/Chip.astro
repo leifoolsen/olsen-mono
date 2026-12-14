@@ -1,0 +1,532 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import './tags.css';
+
+type TagSize = 's' | 'm' | 'l';
+
+type ChipType = 'button' | 'checkbox' | 'dismissible' | 'link' | 'radio';
+
+type VariantType = 'neutral' | 'primary' | 'secondary' | 'tertiary' | 'success' | 'info' | 'warning' | 'error';
+
+/**
+ * Where to display the linked URL, as the name for a browsing context (a tab, window, or <iframe>).
+ * The following keywords have special meanings for where to load the URL:
+ *
+ * - `_self`: The current browsing context. (Default)
+ * - `_blank`: Usually a new tab, but users can configure browsers to open a new window instead.
+ * - `_parent`: The parent browsing context of the current one. If no parent, behaves as _self.
+ * - `_top`: The topmost browsing context. To be specific, this means the "highest" context that's an ancestor of the current one. If no ancestors, behaves as _self.
+ * - `_unfencedTop`: Allows embedded fenced frames to navigate the top-level frame (i.e., traversing beyond the root of the fenced frame, unlike other reserved destinations). Note that the navigation will still succeed if this is used outside of a fenced frame context, but it will not act like a reserved keyword.
+ */
+type HrefTarget = '_self' | '_blank' | '_parent' | '_top' | '_unfencedTop';
+
+type BaseProps = {
+  bordered?: boolean;
+  class?: string;
+  disabled?: boolean;
+  ghost?: boolean;
+  name?: string;
+  rectangular?: boolean;
+  size?: TagSize;
+  type: ChipType;
+  variant?: VariantType;
+};
+
+type ButtonChipProps = Omit<HTMLAttributes<'button'>, 'disabled' | 'type'> &
+  BaseProps & {
+    type: 'button';
+    value?: string | number;
+  };
+
+type LinkChipProps = Omit<HTMLAttributes<'a'>, 'name'> &
+  BaseProps & {
+    href: string;
+    target?: HrefTarget;
+    type: 'link';
+  };
+
+type InputChipProps = Omit<HTMLAttributes<'input'>, 'type'> &
+  BaseProps & {
+    checked?: boolean;
+    type: 'checkbox' | 'radio';
+    value?: string | number;
+  };
+
+type DismissibleChipProps = Omit<HTMLAttributes<'span'>, 'type'> &
+  BaseProps & {
+    dismissLabel?: string;
+    type: 'dismissible';
+    value?: string | number;
+  };
+
+type Props = ButtonChipProps | LinkChipProps | InputChipProps | DismissibleChipProps;
+
+function omitBaseProps<T extends BaseProps & { type?: string }>(raw: T): Omit<T, keyof BaseProps | 'type'> {
+  const {
+    bordered: _b,
+    class: _c,
+    disabled: _d,
+    ghost: _g,
+    name: _n,
+    rectangular: _r,
+    size: _s,
+    type: _t,
+    variant: _v,
+    ...clean
+  } = raw;
+  return clean;
+}
+
+const props = Astro.props;
+const {
+  bordered,
+  class: className,
+  disabled = false,
+  ghost = false,
+  name,
+  rectangular,
+  size = 's',
+  type = 'button',
+  variant = 'neutral',
+} = props;
+
+const hasIcon = Astro.slots.has('icon');
+const hasDefault = Astro.slots.has('default');
+
+const sharedClasses = [
+  'chip',
+  bordered && 'bordered',
+  hasDefault && 'pad-inline',
+  rectangular && 'rectangular',
+  className,
+];
+
+const isLink = type === 'link';
+const isInput = type === 'checkbox' || type === 'radio';
+const isDismissible = type === 'dismissible';
+const isButton = !isLink && !isInput && !isDismissible;
+---
+
+{isButton &&
+  (() => {
+    const { value, ...rest } = omitBaseProps(props as ButtonChipProps);
+    return (
+      <button
+        class:list={sharedClasses}
+        data-ghost={ghost ? variant : undefined}
+        data-size={size === 's' ? undefined : size}
+        data-tag={type}
+        data-variant={ghost ? undefined : variant}
+        disabled={disabled}
+        name={name}
+        type="button"
+        value={value}
+        {...rest}
+      >
+        {hasIcon && (
+          <span class:list={['chip-icon', !hasDefault && 'downscale-icon']}>
+            <slot name="icon" />
+          </span>
+        )}
+        {hasDefault && (
+          <small>
+            <slot />
+          </small>
+        )}
+      </button>
+    );
+  })()}
+
+{isLink &&
+  (() => {
+    const { href, rel, tabindex, target, ...rest } = omitBaseProps(props as LinkChipProps);
+
+    return (
+      <a
+        aria-disabled={disabled || undefined}
+        class:list={sharedClasses}
+        data-ghost={ghost ? variant : undefined}
+        data-size={size === 's' ? undefined : size}
+        data-tag={type}
+        data-variant={ghost ? undefined : variant}
+        href={disabled ? undefined : href}
+        rel={
+          target === '_blank'
+            ? Array.from(new Set([rel, 'noopener', 'noreferrer']))
+                .filter(Boolean)
+                .join(' ')
+            : rel
+        }
+        target={target}
+        tabindex={disabled ? -1 : tabindex}
+        {...rest}
+      >
+        {hasIcon && (
+          <span class:list={['chip-icon', !hasDefault && 'downscale-icon']}>
+            <slot name="icon" />
+          </span>
+        )}
+        {hasDefault && (
+          <small>
+            <slot />
+          </small>
+        )}
+        {target === '_blank' && (
+          <>
+            <span class:list={['chip-icon', !hasDefault && 'downscale-icon']}>
+              <svg fill="currentColor" aria-hidden="true" viewBox="0 0 24 24" height="1em" width="1em">
+                <path d="M5,21q-0.83,0-1.41-0.59T3,19V5Q3,4.17 3.59,3.59T5,3h7V5H5V19H19V12h2v7q0,0.82-0.59,1.41T19,21H5Zm4.7-5.3L8.3,14.3L17.6,5H14V3h7v7H19V6.4L9.7,15.7Z" />
+              </svg>
+            </span>
+            <span class="sr-only">(opens in a new window)</span>
+          </>
+        )}
+      </a>
+    );
+  })()}
+
+{(type === 'checkbox' || type === 'radio') &&
+  isInput &&
+  (() => {
+    const {
+      'aria-describedby': ariaDescribedBy,
+      'aria-invalid': ariaInvalid,
+      'aria-label': ariaLabel,
+      checked,
+      value,
+      hidden,
+      style,
+      ...rest
+    } = omitBaseProps(props as InputChipProps);
+
+    return (
+      <label
+        class:list={sharedClasses}
+        data-ghost={ghost ? variant : undefined}
+        data-size={size === 's' ? undefined : size}
+        data-tag={type}
+        data-variant={ghost ? undefined : variant}
+        hidden={hidden}
+        style={style}
+      >
+        <input
+          aria-describedby={ariaDescribedBy}
+          aria-invalid={ariaInvalid}
+          aria-label={ariaLabel}
+          type={type}
+          name={name}
+          value={value}
+          checked={checked}
+          disabled={disabled}
+          class="sr-only"
+          {...rest}
+        />
+        <span class="chip-mark" />
+        {hasDefault && (
+          <small>
+            <slot />
+          </small>
+        )}
+        {hasIcon && (
+          <span class="chip-icon">
+            <slot name="icon" />
+          </span>
+        )}
+      </label>
+    );
+  })()}
+
+{isDismissible &&
+  (() => {
+    const { dismissLabel, value, ...rest } = omitBaseProps(props as DismissibleChipProps);
+    return (
+      <span
+        class:list={sharedClasses}
+        data-ghost={ghost ? variant : undefined}
+        data-size={size === 's' ? undefined : size}
+        data-tag={type}
+        data-variant={ghost ? undefined : variant}
+        {...rest}
+      >
+        {hasIcon && (
+          <span class="chip-icon">
+            <slot name="icon" />
+          </span>
+        )}
+        {hasDefault && (
+          <small>
+            <slot />
+          </small>
+        )}
+        <button
+          aria-label={dismissLabel ?? 'Dismiss'}
+          class="chip-close"
+          disabled={disabled}
+          name={name}
+          type="button"
+          value={value}
+        >
+          <slot name="close">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round" />
+            </svg>
+          </slot>
+        </button>
+      </span>
+    );
+  })()}
+
+<script>
+  function setupDismissibleChips() {
+    const dismissibleTags = document.querySelectorAll('[data-tag="dismissible"]');
+
+    for (const tag of dismissibleTags) {
+      if (tag.hasAttribute('data-initialized')) continue;
+      tag.setAttribute('data-initialized', 'true');
+
+      const dismissButton = tag.querySelector<HTMLButtonElement>('button.chip-close');
+      if (!dismissButton) continue;
+
+      dismissButton.addEventListener('click', (event) => {
+        setTimeout(() => {
+          if (dismissButton.disabled || event.defaultPrevented) return;
+          tag.remove();
+        }, 0);
+      });
+    }
+  }
+
+  setupDismissibleChips();
+  document.addEventListener('astro:after-swap', setupDismissibleChips);
+</script>
+
+<style>
+  @layer components {
+    .chip {
+      --_checkmark: polygon(14% 44%, 0 58%, 38% 96%, 100% 16%, 84% 2%, 38% 68%);
+
+      cursor: pointer;
+      text-decoration: none;
+      transition:
+        background-color 150ms ease,
+        box-shadow 150ms ease,
+        opacity 150ms ease;
+
+      & > .chip-mark {
+        aspect-ratio: 1;
+        block-size: 0.875em;
+        border: 1.5px solid var(--border-color);
+        border-radius: 50%;
+        display: grid;
+        inline-size: 0.875em;
+        place-content: center;
+        position: relative;
+
+        &::before {
+          aspect-ratio: 1;
+          block-size: 0.625em;
+          content: '';
+          inline-size: 0.625em;
+          transform: scale(0);
+          transition: 120ms transform ease-in-out;
+        }
+      }
+
+      &:has([type='checkbox']) > .chip-mark {
+        border-radius: var(--space-3xs);
+
+        &::before {
+          box-shadow: inset 0.875em 0.875em;
+          clip-path: var(--_checkmark);
+          transform-origin: bottom left;
+        }
+      }
+
+      &:has([type='checkbox']:checked) > .chip-mark::before {
+        transform: scale(1);
+      }
+
+      &:has([type='radio']) > .chip-mark::before {
+        border-radius: 50%;
+        box-shadow: inset 0.875em 0.875em;
+      }
+
+      &:has([type='radio']:checked) > .chip-mark::before {
+        transform: scale(0.875);
+      }
+
+      /* Close button inside dismissible chips */
+      &:has(.chip-close) {
+        cursor: default;
+
+        & > .chip-close {
+          appearance: none;
+          -webkit-appearance: none;
+          -moz-appearance: none;
+          background: transparent;
+          border: none;
+          border-radius: 50%;
+          color: inherit;
+          cursor: pointer;
+          line-height: 0;
+          padding: 0;
+          position: relative;
+          z-index: 10;
+
+          /* Touch target for small buttons < 24x24 px */
+          @media (pointer: coarse) {
+            &::before {
+              content: '';
+              inset: -12px; /* Expands 16x16px to 40x40px */
+              position: absolute;
+            }
+          }
+
+          &:disabled {
+            cursor: not-allowed;
+          }
+
+          & :global(svg) {
+            height: 1em;
+            width: 1em;
+          }
+        }
+      }
+
+      /* --- Interactive States --- */
+      @media (hover: hover) {
+        &:hover:not(:disabled, :has(:disabled), [aria-disabled='true']) {
+          box-shadow: 0 0 12px 2px oklch(from Highlight l c h / 90%);
+        }
+      }
+
+      &:focus-visible,
+      &:has(:focus-visible:not(button)) {
+        box-shadow: 0 0 12px 2px oklch(from AccentColor l c h / 90%);
+        filter: drop-shadow(0 0 4px oklch(from -webkit-focus-ring-color l c h / 85%));
+        outline: var(--outline-size) auto AccentColor;
+        outline-offset: var(--outline-offset);
+      }
+
+      /* Webkit, Safari */
+      @supports (-webkit-backdrop-filter: blur(10px)) {
+        &:focus-visible,
+        &:has(:focus-visible:not(button)) {
+          outline: var(--outline-size) auto -webkit-focus-ring-color;
+          outline-offset: 0;
+        }
+      }
+
+      /* Selected state (for checkbox, radio, or aria-pressed buttons) */
+      &:has(:checked):not([data-ghost]),
+      &[aria-pressed='true']:not([data-ghost]) {
+        --swatch-color: light-dark(var(--shade-600), var(--shade-400));
+      }
+
+      &:has(:checked)[data-ghost],
+      &[aria-pressed='true'][data-ghost] {
+        background-color: var(--input-subtle-background-color);
+      }
+
+      /* Disabled state */
+      &:disabled,
+      &:has(:disabled),
+      &[aria-disabled='true'] {
+        color: var(--muted-text);
+        cursor: not-allowed;
+        filter: grayscale(100%);
+
+        &.bordered::after {
+          box-shadow: inset 0 0 0 1px var(--border-color);
+        }
+
+        & > .chip-icon :is(:global(svg), :global(img)) {
+          color: var(--muted-text);
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      /* Restore the radio dot & checkbox checkmark (replaces stripped box-shadow) */
+      .chip > .chip-mark {
+        border-color: CanvasText;
+
+        &::before {
+          background-color: CanvasText;
+          box-shadow: none;
+        }
+      }
+
+      /* Selected checkbox, radio, or pressed button chip */
+      .chip:has(:checked),
+      .chip[aria-pressed='true'] {
+        background-color: inherit;
+        border-color: Highlight;
+        color: inherit;
+        forced-color-adjust: none;
+
+        & > .chip-mark {
+          border-color: inherit;
+
+          &::before {
+            background-color: currentColor;
+          }
+        }
+
+        & > .chip-icon :is(:global(svg), :global(img)) {
+          color: inherit;
+        }
+      }
+
+      .chip:has(:checked)[data-ghost],
+      .chip[aria-pressed='true'][data-ghost] {
+        background: transparent;
+        color: inherit;
+
+        & > .chip-mark {
+          border-color: inherit;
+
+          &::before {
+            background-color: currentColor;
+          }
+        }
+
+        & > .chip-icon :is(:global(svg), :global(img)) {
+          color: inherit;
+        }
+      }
+
+      /* Disabled chips (including disabled checked radio/checkbox & disabled links) */
+      .chip:disabled,
+      .chip:has(:disabled),
+      .chip[aria-disabled='true'] {
+        border-color: GrayText;
+        color: GrayText;
+        background: inherit;
+
+        & > .chip-mark {
+          border-color: GrayText;
+
+          &::before {
+            background-color: GrayText;
+          }
+        }
+
+        & > .chip-icon :is(:global(svg), :global(img)) {
+          color: GrayText;
+        }
+      }
+    }
+
+    /* Visually hidden utility for checkbox/radio inputs */
+    .sr-only {
+      clip: rect(0 0 0 0);
+      clip-path: inset(50%);
+      height: 1px;
+      overflow: hidden;
+      position: absolute;
+      white-space: nowrap;
+      width: 1px;
+    }
+  }
+</style>

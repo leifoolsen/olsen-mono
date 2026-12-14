@@ -1,0 +1,316 @@
+---
+import SvgIcon from '@olsen-mono/astro-svg/SvgIcon.astro';
+import Badge from '@olsen-mono/astro-tags/Badge.astro';
+
+const liquour = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<path d="M3,22V20H5V16.8q-0.88-0.3-1.44-1.06Q3,14.98 3,14V6H9v8q0,0.97-0.56,1.74T7,16.8V20H9v2H3ZM5,11H7V8H5v3Zm1,4q0.43,0 0.71-0.29T7,14V13H5v1q0,0.42 0.29,0.71T6,15Zm7,7q-0.82,0-1.41-0.59T11,20V10.45q0-0.65 0.38-1.16q0.38-0.51 0.98-0.74L13.3,8.2q0.35-0.13 0.53-0.36T14,7.25V3q0-0.43 0.29-0.71T15,2h3q0.43,0 0.71,0.29T19,3V7.25q0,0.35 0.18,0.59T19.7,8.2l0.95,0.35q0.6,0.22 0.97,0.74T22,10.45V20q0,0.82-0.59,1.41T20,22H13ZM16,5h1V4H16V5Zm-3,7h7V10.45L19.05,10.1Q18.1,9.75 17.55,9T17,7.3V7H16V7.3Q16,8.25 15.45,9t-1.5,1.1L13,10.45V12Zm0,8h7V18H13v2Zm0-4h7V14H13v2ZM6,13Zm7,3V14v2Z" />
+</svg>`;
+
+const followTheSign = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<path d="M9.5,5.5q-0.82,0-1.41-0.59T7.5,3.5q0-0.83 0.59-1.41T9.5,1.5t1.41,0.59T11.5,3.5q0,0.82-0.59,1.41T9.5,5.5ZM3,23L5.75,8.9L4,9.65V13H2V8.3L7.25,6.15Q7.93,5.88 8.63,6.09Q9.33,6.3 9.7,6.95l0.95,1.6q0.68,1.1 1.81,1.78T15,11v2q-1.65,0-3.06-0.7q-1.41-0.7-2.39-1.9l-0.6,3L11,15.45V23H9V17L6.85,15L5.1,23H3Zm13.75,0V9H13V2h9V9H18.25V23h-1.5ZM18.03,7.97L20.5,5.5L18.03,3.02L16.95,4.1L17.6,4.75H14.5v1.5h3.1L16.95,6.9l1.08,1.07Z" />
+</svg>`;
+
+const check = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<path d="M9.55,18l-5.7-5.7l1.43-1.42l4.28,4.28l9.18-9.18L20.15,7.4L9.55,18Z"/>
+</svg>`;
+
+const localBar = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<path d="M6,21V19h5V14L3,5V3H21V5l-8,9v5h5v2H6ZM7.45,7h9.1l1.8-2H5.65l1.8,2ZM12,12.1L14.78,9H9.23L12,12.1Zm0,0Z"/>
+</svg>`;
+
+const assistWalker = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<path d="M13,21l0.85-8.28q-1.43-0.38-2.15-0.99q-0.72-0.61-1.45-1.34L7.88,12.75L10,14.88V21H8V15.75l-0.77-0.7L7.4,16.4L3.73,21.13L2.15,19.9L5.3,15.85l-1.43-2.8q-0.2-0.42-0.22-1.06T4.08,10.9L7.43,7.6q0.3-0.3 0.66-0.45T8.83,7q0.6,0 0.95,0.22t0.47,0.35l2,1.97q0.68,0.68 1.65,1.06T16,11h1.65q0.57,0 1,0.39t0.47,0.96l0.65,6.35q0.32,0.2 0.52,0.54T20.5,20q0,0.63-0.44,1.06T19,21.5t-1.07-0.44T17.48,20q0-0.43 0.2-0.76t0.55-0.54L18.1,17.5H14.85L14.5,21H13ZM12.5,7.5q-0.82,0-1.41-0.59T10.5,5.5q0-0.83 0.59-1.41T12.5,3.5t1.41,0.59T14.5,5.5q0,0.82-0.59,1.41T12.5,7.5ZM15,16h2.95L17.6,12.5H15.38L15,16Z"/>
+</svg>`;
+
+const ambulance = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"">
+<path d="M11,4V0h2V4H11ZM6.58,5.43l-3-3L5,1L8,4L6.58,5.43ZM4,23q-0.42,0-0.71-0.29Q3,22.43 3,22V14L5.1,8Q5.25,7.55 5.64,7.27T6.5,7H9V5h3.28q-0.6,0.85-0.94,1.86T11,9H6.85L5.38,13h6.9q0.43,0.6 0.95,1.11Q13.75,14.63 14.4,15H5v4H19V15.93q0.53-0.07 1.03-0.22T21,15.33V22q0,0.43-0.29,0.71T20,23H19q-0.43,0-0.71-0.29Q18,22.43 18,22V21H6v1q0,0.43-0.29,0.71T5,23H4Zm2-5H9q0.43,0 0.71-0.29Q10,17.43 10,17T9.71,16.29T9,16H6v2Zm12,0V16H15q-0.42,0-0.71,0.29T14,17t0.29,0.71T15,18h3ZM5,15v4V15Zm12.28-3.75L20.75,7.8L19.7,6.75L17.28,9.13L16.3,8.15L15.25,9.23l2.03,2.03Zm4.26-5.79Q23,6.93 23,9t-1.46,3.54T18,14q-2.07,0-3.54-1.46T13,9t1.46-3.54T18,4t3.54,1.46Z"/>
+</svg>`;
+
+const warning = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<path d="M1,21L12,2L23,21H1Zm3.45-2h15.1L12,6L4.45,19Zm8.26-1.29Q13,17.43 13,17t-0.29-0.71T12,16t-0.71,0.29T11,17t0.29,0.71T12,18t0.71-0.29ZM11,15h2V10H11v5Zm1-2.5Z"/>
+</svg>`;
+
+const dangerous = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<path d="M8.25,21L3,15.75V8.25L8.25,3h7.5L21,8.25v7.5L15.75,21H8.25Zm0.9-4.75L12,13.4l2.85,2.85l1.4-1.4L13.4,12l2.85-2.85l-1.4-1.4L12,10.6L9.15,7.75l-1.4,1.4L10.6,12L7.75,14.85l1.4,1.4ZM9.1,19h5.8L19,14.9V9.1L14.9,5H9.1L5,9.1v5.8L9.1,19ZM12,12Z"/>
+</svg>`;
+
+const info = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<path d="M11,17h2V11H11v6Zm1.71-8.29Q13,8.42 13,8q0-0.43-0.29-0.71T12,7T11.29,7.29T11,8q0,0.42 0.29,0.71T12,9t0.71-0.29ZM12,22q-2.07,0-3.9-0.79q-1.82-0.79-3.17-2.14Q3.58,17.73 2.79,15.9T2,12Q2,9.92 2.79,8.1Q3.58,6.27 4.93,4.93Q6.28,3.57 8.1,2.79Q9.93,2 12,2t3.9,0.79t3.17,2.14q1.35,1.35 2.14,3.17Q22,9.92 22,12t-0.79,3.9t-2.14,3.17q-1.35,1.35-3.17,2.14T12,22Zm0-2q3.35,0 5.68-2.32T20,12T17.68,6.32T12,4T6.33,6.32T4,12t2.33,5.68T12,20Zm0-8Z"/>
+</svg>`;
+---
+
+<article>
+  <p>
+    Default:&nbsp;
+    <Badge>Badge</Badge>
+  </p>
+
+  <p>
+    Neutral:&nbsp;
+    <Badge variant="neutral" bordered>
+      Badge
+    </Badge>
+  </p>
+  <p>
+    Primary:&nbsp;
+    <Badge variant="primary" bordered>
+      Badge
+    </Badge>
+  </p>
+  <p>
+    Secondary:&nbsp;
+    <Badge variant="secondary" bordered>
+      Badge
+    </Badge>
+  </p>
+  <p>
+    Tertiary:&nbsp;
+    <Badge variant="tertiary" bordered>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: liquour })} />
+      Badge
+    </Badge>
+  </p>
+
+  <p>
+    Bordered:&nbsp;
+    <Badge variant="success" bordered>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: check })} />
+      Success
+    </Badge>
+    &nbsp;
+    <Badge variant="info" bordered>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: info })} />
+      Info
+    </Badge>
+    &nbsp;
+    <Badge variant="warning" bordered>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: warning })} />
+      Warning
+    </Badge>
+    &nbsp;
+    <Badge variant="error" bordered>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: dangerous })} />
+      Error
+    </Badge>
+  </p>
+
+  <p>
+    No Border:&nbsp;
+    <Badge variant="success">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: check })} />
+      Success
+    </Badge>
+    &nbsp;
+    <Badge variant="info">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: info })} />
+      Info
+    </Badge>
+    &nbsp;
+    <Badge variant="warning">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: warning })} />
+      Warning
+    </Badge>
+    &nbsp;
+    <Badge variant="error">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: dangerous })} />
+      Error
+    </Badge>
+  </p>
+
+  <p>
+    Rectangular:&nbsp;
+    <Badge variant="success" bordered rectangular>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: check })} />
+      Success
+    </Badge>
+    &nbsp;
+    <Badge variant="info" bordered rectangular>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: info })} />
+      Info
+    </Badge>
+    &nbsp;
+    <Badge variant="warning" bordered rectangular>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: warning })} />
+      Warning
+    </Badge>
+    &nbsp;
+    <Badge variant="error" bordered rectangular>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: dangerous })} />
+      Error
+    </Badge>
+  </p>
+
+  <hr />
+  <br />
+  <p>
+    The height of a badge is one line height,
+    <mark>
+      <code>1lh</code>
+    </mark>
+    , which is determined by the actual font size.
+  </p>
+  <p>
+    <strong>Note:</strong> A badge without a text should be labelled, either by <code>aria-label</code> or by
+    <code>aria-labelled-by</code>.
+  </p>
+
+  <div style="display: flex; align-items: center; gap: 0.5rem;">
+    <Badge variant="primary" bordered style="font-size: 2em;" aria-label="The badge label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: followTheSign })} />
+    </Badge>
+    <Badge variant="secondary" bordered style="font-size: 1.75em;" aria-label="The badge label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: liquour })} />
+    </Badge>
+    <Badge variant="success" bordered style="font-size: 1.5em;" aria-label="The badge label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: localBar })} />
+    </Badge>
+    <Badge variant="warning" bordered style="font-size: 1.25em;" aria-label="The badge label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: ambulance })} />
+    </Badge>
+    <Badge variant="error" bordered aria-label="The badge label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: assistWalker })} />
+    </Badge>
+  </div>
+
+  <br />
+  <hr />
+  <h3>Ghost Badges</h3>
+
+  <p>
+    Default:&nbsp;
+    <Badge ghost>Badge</Badge>
+  </p>
+
+  <p>
+    Neutral:&nbsp;
+    <Badge variant="neutral" bordered ghost>
+      Badge
+    </Badge>
+  </p>
+  <p>
+    Primary:&nbsp;
+    <Badge variant="primary" bordered ghost>
+      Badge
+    </Badge>
+  </p>
+  <p>
+    Secondary:&nbsp;
+    <Badge variant="secondary" bordered ghost>
+      Badge
+    </Badge>
+  </p>
+  <p>
+    Tertiary:&nbsp;
+    <Badge variant="tertiary" bordered ghost>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: liquour })} />
+      Badge
+    </Badge>
+  </p>
+
+  <p>
+    <Badge variant="success" bordered ghost>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: check })} />
+      Success
+    </Badge>
+    &nbsp;
+    <Badge variant="info" bordered ghost>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: info })} />
+      Info
+    </Badge>
+    &nbsp;
+    <Badge variant="warning" bordered ghost>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: warning })} />
+      Warning
+    </Badge>
+    &nbsp;
+    <Badge variant="error" bordered ghost>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: dangerous })} />
+      Error
+    </Badge>
+  </p>
+
+  <p>
+    <Badge variant="success" ghost>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: check })} />
+      Success
+    </Badge>
+    &nbsp;
+    <Badge variant="info" ghost>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: info })} />
+      Info
+    </Badge>
+    &nbsp;
+    <Badge variant="warning" ghost>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: warning })} />
+      Warning
+    </Badge>
+    &nbsp;
+    <Badge variant="error" ghost>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: dangerous })} />
+      Error
+    </Badge>
+  </p>
+
+  <p>
+    <Badge variant="success" bordered rectangular ghost>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: check })} />
+      Success
+    </Badge>
+    &nbsp;
+    <Badge variant="info" bordered rectangular ghost>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: info })} />
+      Info
+    </Badge>
+    &nbsp;
+    <Badge variant="warning" bordered rectangular ghost>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: warning })} />
+      Warning
+    </Badge>
+    &nbsp;
+    <Badge variant="error" bordered rectangular ghost>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: dangerous })} />
+      Error
+    </Badge>
+  </p>
+
+  <br />
+  <p>Badges can be sized by adjusting the font size.</p>
+  <p>
+    <strong>Note:</strong> A badge without a text should be labelled, either by <code>aria-label</code> or by
+    <code>aria-labelled-by</code>.
+  </p>
+
+  <div style="display: flex; align-items: center; gap: 0.5rem;">
+    <Badge variant="primary" bordered ghost style="font-size: 2em;" aria-label="The badge label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: followTheSign })} />
+    </Badge>
+    <Badge variant="secondary" bordered ghost style="font-size: 1.75em;" aria-label="The badge label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: liquour })} />
+    </Badge>
+    <Badge variant="success" bordered ghost style="font-size: 1.5em;" aria-label="The badge label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: localBar })} />
+    </Badge>
+    <Badge variant="warning" bordered ghost style="font-size: 1.25em;" aria-label="The badge label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: ambulance })} />
+    </Badge>
+    <Badge variant="error" bordered ghost aria-label="The badge label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: assistWalker })} />
+    </Badge>
+  </div>
+
+  <h4>Explicit Sized Badges</h4>
+  <div style="display: flex; align-items: center; gap: 1rem;">
+    <Badge size="s" variant="success" bordered rectangular ghost>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: check })} />
+      Small
+    </Badge>
+    <Badge size="m" variant="info" bordered rectangular ghost>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: info })} />
+      Medium
+    </Badge>
+    <Badge size="l" variant="warning" bordered rectangular ghost>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: warning })} />
+      Large
+    </Badge>
+  </div>
+</article>

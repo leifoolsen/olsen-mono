@@ -362,6 +362,12 @@ body,
     var(--_contrast-anchor)
   );
 
+  --input-subtle-background-color: color-mix(
+    in oklch,
+    oklch(from var(--swatch-color) clamp(0.08, l + sign(0.52 - l) * 0.045, 0.98) calc(c * 0.85) h / 55%) 95%,
+    var(--neutral-500)
+  );
+
   --branded-text: color-mix(
     in oklch,
     oklch(from var(--swatch-color) clamp(0.14, l + (sign(0.623 - l) * 0.65), 0.96) min(c * 0.65, 0.14) h) 85%,

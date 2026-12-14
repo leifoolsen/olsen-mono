@@ -1,0 +1,38 @@
+---
+import BadgeSamples from '@components/BadgeSamples.astro';
+import ChipSamples from '@components/ChipSamples.astro';
+import AppLayout from '@layouts/AppLayout.astro';
+---
+
+<AppLayout title="Tags">
+  <section>
+    <header>
+      <h1>Tags</h1>
+    </header>
+
+    <p>We distinguish between static and interactive tags.</p>
+
+    <h2>Badges</h2>
+    <p>
+      A Badge is a non-interactive (static) component. They relay status and updates (e.g. draft, new, pending, -7%↘),
+      they highlight changes and are subtle indicators for main content. As such, they aren’t used for navigation.
+    </p>
+    <p>
+      The Badge component is an inline component, so it can be placed in a text flow, e.g. a <mark>&lt;p&gt;</mark> tag,
+      without any side effects.
+    </p>
+    <hr />
+    <br />
+    <BadgeSamples />
+
+    <h2>Chips</h2>
+    <p>
+      Chips are small, interactive components that allow users to control how they want to see content. For example,
+      they can be used to filter categories in a search result and show which filters are active.
+    </p>
+    <p>They label content, represent user inputs, enable filtering, and trigger actions.</p>
+    <hr />
+    <br />
+    <ChipSamples />
+  </section>
+</AppLayout>
