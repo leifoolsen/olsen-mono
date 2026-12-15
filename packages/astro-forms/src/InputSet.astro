@@ -7,6 +7,7 @@ import FormDescription from './FormDescription.astro';
 
 type Props = HTMLAttributes<'div'> & {
   id: string;
+  /** Provide a non-empty error-message slot when invalid unless the error is described externally. */
   invalid?: boolean;
   showClearAll?: boolean;
   showInfo?: boolean;
@@ -25,11 +26,11 @@ const {
   ...rest
 } = Astro.props;
 
-const rawInvalid = invalid ?? (ariaInvalid === true || ariaInvalid === 'true');
-const errorMessageContent = Astro.slots.has('error-message') ? (await Astro.slots.render('error-message')).trim() : '';
-const hasErrorMessage = rawInvalid && errorMessageContent.length > 0;
+const hasErrorMessage =
+  (invalid ?? (ariaInvalid === true || ariaInvalid === 'true')) && Astro.slots.has('error-message');
 const errorId = hasErrorMessage ? `${id}-error` : undefined;
-const descriptionId = Astro.slots.has('description') ? `${id}-description` : undefined;
+const hasDescriptionSlot = Astro.slots.has('description');
+const descriptionId = hasDescriptionSlot ? `${id}-description` : undefined;
 const describedByList = [errorId, descriptionId, ariaDescribedBy].filter(Boolean).join(' ');
 ---
 
@@ -71,7 +72,7 @@ const describedByList = [errorId, descriptionId, ariaDescribedBy].filter(Boolean
 
   {hasErrorMessage && (
     <ErrorMessage id={errorId}>
-      <Fragment set:html={errorMessageContent} />
+      <slot name="error-message" />
     </ErrorMessage>
   )}
 </div>

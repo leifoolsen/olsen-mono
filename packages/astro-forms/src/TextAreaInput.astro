@@ -3,6 +3,7 @@
 import { assertValidSlots } from '@olsen-mono/core-utils';
 import type { HTMLAttributes } from 'astro/types';
 import ErrorMessage from './ErrorMessage.astro';
+import FormDescription from './FormDescription.astro';
 import InputControl from './InputControl.astro';
 import InputGroup from './InputGroup.astro';
 import Label from './Label.astro';
@@ -10,6 +11,7 @@ import { injectForAttribute } from './utils.ts';
 
 type Props = HTMLAttributes<'textarea'> & {
   id: string;
+  /** Provide a non-empty error-message slot when invalid unless the error is described externally. */
   invalid?: boolean;
   label?: string;
   labelPosition?: 'top' | 'before';
@@ -28,12 +30,12 @@ const {
   ...rest
 } = Astro.props;
 
-assertValidSlots(Astro.slots, ['error-message', 'label'], 'TextArea');
+assertValidSlots(Astro.slots, ['description', 'error-message', 'label'], 'TextArea');
 
 const hasLabel = !!label || Astro.slots.has('label');
 const rawInvalid = invalid ?? (ariaInvalid === true || ariaInvalid === 'true');
-const errorMessageContent = Astro.slots.has('error-message') ? (await Astro.slots.render('error-message')).trim() : '';
-const hasErrorMessage = rawInvalid && errorMessageContent.length > 0;
+const errorMessageContent = Astro.slots.has('error-message') ? await Astro.slots.render('error-message') : '';
+const hasErrorMessage = rawInvalid && Astro.slots.has('error-message');
 const errorId = hasErrorMessage ? `${id}-error` : undefined;
 const descriptionId = Astro.slots.has('description') ? `${id}-description` : undefined;
 const describedByList = [errorId, descriptionId, ariaDescribedBy].filter(Boolean).join(' ');
@@ -53,12 +55,18 @@ const textAreaValue = value ?? ((Astro.slots.has('default') ? await Astro.slots.
   <InputControl>
     <textarea
       aria-describedby={describedByList || undefined}
-      aria-invalid={hasErrorMessage ? 'true' : undefined}
+      aria-invalid={rawInvalid ? 'true' : undefined}
       class="form-textarea-input"
       data-textarea-input
       id={id}
       {...rest}
     >{textAreaValue}</textarea>
+
+    {descriptionId && (
+      <FormDescription descriptionId={descriptionId}>
+        <slot name="description" />
+      </FormDescription>
+    )}
   </InputControl>
 
   {hasErrorMessage && (

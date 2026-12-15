@@ -67,14 +67,14 @@ describe('TextInput.astro', () => {
       expect(description.textContent).toContain('Enter your work email.');
     });
 
-    it('omits aria-invalid and alert when invalid is true without an error-message slot', async () => {
+    it('keeps aria-invalid when invalid is true without an error-message slot', async () => {
       const { input, alert } = await createFixture({
         id: 'name',
         label: 'Name',
         invalid: true,
       });
 
-      expect(input.hasAttribute('aria-invalid')).toBe(false);
+      expect(input.getAttribute('aria-invalid')).toBe('true');
       expect(alert).toBeNull();
     });
   });

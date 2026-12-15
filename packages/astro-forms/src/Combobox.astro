@@ -15,6 +15,7 @@ import { injectForAttribute } from './utils.ts';
 
 type Props = HTMLAttributes<'input'> & {
   id: string;
+  /** Provide a non-empty error-message slot when invalid unless the error is described externally. */
   invalid?: boolean;
   label?: string;
   labelPosition?: 'top' | 'before';
@@ -42,8 +43,8 @@ assertValidSlots(Astro.slots, ['label', 'options', 'description', 'error-message
 
 const hasLabel = !!label || Astro.slots.has('label');
 const rawInvalid = invalid ?? (ariaInvalid === true || ariaInvalid === 'true');
-const errorMessageContent = Astro.slots.has('error-message') ? (await Astro.slots.render('error-message')).trim() : '';
-const hasErrorMessage = rawInvalid && errorMessageContent.length > 0;
+const errorMessageContent = Astro.slots.has('error-message') ? await Astro.slots.render('error-message') : '';
+const hasErrorMessage = rawInvalid && Astro.slots.has('error-message');
 const errorId = hasErrorMessage ? `${id}-error` : undefined;
 const descriptionId = Astro.slots.has('description') ? `${id}-description` : undefined;
 const describedByList = [errorId, descriptionId, ariaDescribedBy].filter(Boolean).join(' ');
@@ -65,9 +66,9 @@ if (!label && Astro.slots.has('label')) {
     <!-- biome-ignore lint/a11y/useAriaPropsSupportedByRole: aria-expanded is ok here -->
     <input
       aria-controls={resultsPopoverId}
-      aria-describedby={describedByList ?? undefined}
+      aria-describedby={describedByList || undefined}
       aria-expanded={ariaExpanded}
-      aria-invalid={hasErrorMessage ? 'true' : undefined}
+      aria-invalid={rawInvalid ? 'true' : undefined}
       aria-multiselectable="false"
       autocomplete={autocomplete}
       class="form-combobox-input"
