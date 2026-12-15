@@ -239,9 +239,7 @@ html {
   --_ring-color: Highlight;
 
   @supports (color: AccentColor) {
-    :root {
-      --_ring-color: AccentColor;
-    }
+    --_ring-color: AccentColor;
   }
 
   outline: var(--_ring-offset) auto oklch(from var(--_ring-color) l c h / 90%);
