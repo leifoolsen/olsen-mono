@@ -312,10 +312,11 @@ body,
   --warning-text: color-mix(in oklch, oklch(from var(--warning-500) 0.68 c h) 75%, var(--raw-contrast) 25%);
   --success-text: color-mix(in oklch, oklch(from var(--success-500) 0.66 c h) 75%, var(--raw-contrast) 25%);
   --info-text: color-mix(in oklch, oklch(from var(--info-500) 0.66 c h) 75%, var(--raw-contrast) 25%);
+
   --branded-text: color-mix(
     in oklch,
-    oklch(from var(--swatch-color) 0.62 calc(c * 1.4) h) 60%,
-    var(--raw-contrast) 40%
+    oklch(from var(--swatch-color) calc(l + (sign(l - 0.623) * -1 * 0.65)) calc(c * 1.8) h / 90%) 85%,
+    oklch(from var(--raw-contrast) calc(l + (sign(l - 0.623) * -1 * 0.05)) c h)
   );
 
   --border-color: oklch(from var(--raw-contrast) l c h / 0.65);

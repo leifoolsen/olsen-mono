@@ -236,27 +236,34 @@ html {
 ):is(:focus-visible, :has(:focus-visible)) {
   --_ring-gap: var(--outline-size);
   --_ring-width: var(--outline-offset);
+  --_ring-color: Highlight;
 
-  outline: var(--_ring-width) auto oklch(from AccentColor l c h / 90%);
+  @supports (color: AccentColor) {
+    :root {
+      --_ring-color: AccentColor;
+    }
+  }
+
+  outline: var(--_ring-width) auto oklch(from var(--_ring-color) l c h / 90%);
   outline-offset: var(--_ring-gap);
 
   /* Subtle two-tone backing (65% raw-contrast) + tight ambient glow */
   box-shadow:
     0 0 0 var(--_ring-gap) var(--swatch-color),
     0 0 0 calc(var(--_ring-gap) + var(--_ring-width)) oklch(from var(--raw-contrast) l c h / 65%),
-    0 0 6px 1px oklch(from AccentColor l c h / 45%);
+    0 0 6px 1px oklch(from var(--_ring-color) l c h / 45%);
 
   transition:
-    border-color 0.2s,
-    background-color 0.2s ease,
-    outline-color 0.2s,
-    box-shadow 0.2s;
+    border-color 0.1s,
+    background-color 0.1s ease,
+    outline-color 0.1s,
+    box-shadow 0.1s;
 }
 
 /* Compact scale for small controls (checkbox & radio) */
 :where(input[type="checkbox"], input[type="radio"], input[role="switch"]):focus-visible {
-  --_ring-gap: calc(var(--outline-size) * 0.8);
-  --_ring-width: calc(var(--outline-offset) * 0.8);
+  --_ring-gap: calc(var(--outline-size) * 0.9);
+  --_ring-width: calc(var(--outline-offset) * 0.9);
 }
 
 /* Webkit / Safari fallback */
