@@ -234,8 +234,8 @@ html {
   [tabindex],
   [data-focus-ring]:not(:has(:is(input[type="checkbox"], input[type="radio"])))
 ):is(:focus-visible, :has(:focus-visible)) {
-  --_ring-gap: var(--outline-size);
-  --_ring-width: var(--outline-offset);
+  --_ring-size: var(--outline-size);
+  --_ring-offset: var(--outline-offset);
   --_ring-color: Highlight;
 
   @supports (color: AccentColor) {
@@ -244,13 +244,13 @@ html {
     }
   }
 
-  outline: var(--_ring-width) auto oklch(from var(--_ring-color) l c h / 90%);
-  outline-offset: var(--_ring-gap);
+  outline: var(--_ring-offset) auto oklch(from var(--_ring-color) l c h / 90%);
+  outline-offset: var(--_ring-size);
 
   /* Subtle two-tone backing (65% raw-contrast) + tight ambient glow */
   box-shadow:
-    0 0 0 var(--_ring-gap) var(--swatch-color),
-    0 0 0 calc(var(--_ring-gap) + var(--_ring-width)) oklch(from var(--raw-contrast) l c h / 65%),
+    0 0 0 var(--_ring-size) var(--swatch-color),
+    0 0 0 calc(var(--_ring-size) + var(--_ring-offset)) oklch(from var(--raw-contrast) l c h / 65%),
     0 0 6px 1px oklch(from var(--_ring-color) l c h / 45%);
 
   transition:
@@ -262,8 +262,8 @@ html {
 
 /* Compact scale for small controls (checkbox & radio) */
 :where(input[type="checkbox"], input[type="radio"], input[role="switch"]):focus-visible {
-  --_ring-gap: calc(var(--outline-size) * 0.9);
-  --_ring-width: calc(var(--outline-offset) * 0.9);
+  --_ring-size: calc(var(--outline-size) * 0.9);
+  --_ring-offset: calc(var(--outline-offset) * 0.9);
 }
 
 /* Webkit / Safari fallback */
