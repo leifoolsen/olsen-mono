@@ -39,6 +39,7 @@
       cursor: not-allowed;
     }
 
+    /* Active element marker */
     &.is-active,
     &:focus-visible {
       box-shadow: inset var(--space-2xs) 0 1px 0 var(--accent-color);
