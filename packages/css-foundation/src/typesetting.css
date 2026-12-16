@@ -232,7 +232,7 @@ html {
   object,
   [contenteditable],
   [tabindex],
-  [data-focus-ring]:not(:has(:is(input[type="checkbox"], input[type="radio"])))
+  [data-focus-ring]
 ):is(:focus-visible, :has(:focus-visible)) {
   --_ring-size: var(--outline-size);
   --_ring-offset: var(--outline-offset);
@@ -259,7 +259,7 @@ html {
 }
 
 /* Compact scale for small controls (checkbox & radio) */
-:where(input[type="checkbox"], input[type="radio"], input[role="switch"]):focus-visible {
+:where(input[type="checkbox"], input[type="radio"]):focus-visible {
   --_ring-size: calc(var(--outline-size) * 0.9);
   --_ring-offset: calc(var(--outline-offset) * 0.9);
 }
@@ -277,7 +277,7 @@ html {
     object,
     [contenteditable],
     [tabindex],
-    [data-focus-ring]:not(:has(:is([type="checkbox"], [type="radio"])))
+    [data-focus-ring]
   ):is(:focus-visible, :has(:focus-visible)) {
     outline-color: -webkit-focus-ring-color;
   }

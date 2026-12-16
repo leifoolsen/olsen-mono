@@ -167,21 +167,6 @@ if (!label && Astro.slots.has('label')) {
         }
       }
 
-      &:has(:focus-visible)::before {
-        outline: var(--outline-size) auto Highlight;
-        outline-offset: var(--outline-offset);
-        box-shadow: 0 0 12px 2px oklch(from Highlight l c h / 90%);
-        filter: drop-shadow(0 0 4px oklch(from -webkit-focus-ring-color l c h / 85%));
-      }
-
-      /* Webkit, Safari */
-      @supports (-webkit-backdrop-filter: blur(10px)) {
-        &:focus-within:has(:focus-visible) {
-          outline: var(--outline-size) auto -webkit-focus-ring-color;
-          outline-offset: 0;
-        }
-      }
-
       &:has(:disabled) {
         /* Slide area */
         &::before {
@@ -206,6 +191,7 @@ if (!label && Astro.slots.has('label')) {
         -webkit-appearance: none;
         -moz-appearance: none;
         appearance: none;
+        opacity: 0;
       }
     }
   }
