@@ -12,6 +12,7 @@ describe('application menu items', () => {
       '/shadows',
       '/form-elements',
       '/morph-icons',
+      '/tags',
       '/html5-test-page',
     ]);
     expect(new Set(hrefs).size).toBe(hrefs.length);

@@ -1,0 +1,601 @@
+---
+import { tripleLines, xLines } from '@olsen-mono/astro-svg';
+import MorphLinesIcon from '@olsen-mono/astro-svg/MorphLinesIcon.astro';
+import SvgIcon from '@olsen-mono/astro-svg/SvgIcon.astro';
+import Chip from '@olsen-mono/astro-tags/Chip.astro';
+
+const localBar = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<path d="M6,21V19h5V14L3,5V3H21V5l-8,9v5h5v2H6ZM7.45,7h9.1l1.8-2H5.65l1.8,2ZM12,12.1L14.78,9H9.23L12,12.1Zm0,0Z"/>
+</svg>`;
+
+const vawingHand = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<path d="M10.75,11.5l7.07-7.08q0.3-0.3 0.7-0.3t0.7,0.3t0.3,0.7q0,0.4-0.3,0.7L12.18,12.9l-1.43-1.4Zm2.48,2.47L19.58,7.6q0.3-0.3 0.71-0.3T21,7.6t0.3,0.71T21,9.02l-6.35,6.35l-1.42-1.4ZM5.28,18.73Q3,16.45 3,13.25T5.28,7.77l3-3L9.75,6.25q0.18,0.18 0.3,0.36T10.3,7L14,3.27q0.3-0.3 0.71-0.3t0.71,0.3t0.3,0.71T15.43,4.7L11.1,9.02l-2.13,2.1L9.45,11.6q1.15,1.15 1.1,2.75T9.33,17.13L7.9,15.73q0.57-0.57 0.64-1.36Q8.6,13.58 8.03,13L6.85,11.85q-0.3-0.3-0.3-0.71t0.3-0.71l1.42-1.4q0.3-0.3 0.3-0.71T8.28,7.6L6.68,9.2q-1.7,1.7-1.7,4.06t1.7,4.06t4.07,1.7t4.08-1.7l5.98-6q0.3-0.3 0.71-0.3t0.71,0.3t0.3,0.71t-0.3,0.71l-6,5.98Q13.95,21 10.75,21T5.28,18.73Zm5.48-5.48ZM17,23.03V21q1.65,0 2.83-1.18T21,17h2.03q0,2.5-1.76,4.26T17,23.03ZM0.98,7q0-2.5 1.76-4.26T7,0.97V3Q5.35,3 4.18,4.17T3,7H0.98Z"/>
+</svg>`;
+
+const info = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<path d="M11,17h2V11H11v6Zm1.71-8.29Q13,8.42 13,8q0-0.43-0.29-0.71T12,7T11.29,7.29T11,8q0,0.42 0.29,0.71T12,9t0.71-0.29ZM12,22q-2.07,0-3.9-0.79q-1.82-0.79-3.17-2.14Q3.58,17.73 2.79,15.9T2,12Q2,9.92 2.79,8.1Q3.58,6.27 4.93,4.93Q6.28,3.57 8.1,2.79Q9.93,2 12,2t3.9,0.79t3.17,2.14q1.35,1.35 2.14,3.17Q22,9.92 22,12t-0.79,3.9t-2.14,3.17q-1.35,1.35-3.17,2.14T12,22Zm0-2q3.35,0 5.68-2.32T20,12T17.68,6.32T12,4T6.33,6.32T4,12t2.33,5.68T12,20Zm0-8Z"/>
+</svg>`;
+
+const warning = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<path d="M1,21L12,2L23,21H1Zm3.45-2h15.1L12,6L4.45,19Zm8.26-1.29Q13,17.43 13,17t-0.29-0.71T12,16t-0.71,0.29T11,17t0.29,0.71T12,18t0.71-0.29ZM11,15h2V10H11v5Zm1-2.5Z"/>
+</svg>`;
+
+const dangerous = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<path d="M8.25,21L3,15.75V8.25L8.25,3h7.5L21,8.25v7.5L15.75,21H8.25Zm0.9-4.75L12,13.4l2.85,2.85l1.4-1.4L13.4,12l2.85-2.85l-1.4-1.4L12,10.6L9.15,7.75l-1.4,1.4L10.6,12L7.75,14.85l1.4,1.4ZM9.1,19h5.8L19,14.9V9.1L14.9,5H9.1L5,9.1v5.8L9.1,19ZM12,12Z"/>
+</svg>`;
+
+const check = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<path d="M9.55,18l-5.7-5.7l1.43-1.42l4.28,4.28l9.18-9.18L20.15,7.4L9.55,18Z"/>
+</svg>`;
+
+const liquour = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<path d="M3,22V20H5V16.8q-0.88-0.3-1.44-1.06Q3,14.98 3,14V6H9v8q0,0.97-0.56,1.74T7,16.8V20H9v2H3ZM5,11H7V8H5v3Zm1,4q0.43,0 0.71-0.29T7,14V13H5v1q0,0.42 0.29,0.71T6,15Zm7,7q-0.82,0-1.41-0.59T11,20V10.45q0-0.65 0.38-1.16q0.38-0.51 0.98-0.74L13.3,8.2q0.35-0.13 0.53-0.36T14,7.25V3q0-0.43 0.29-0.71T15,2h3q0.43,0 0.71,0.29T19,3V7.25q0,0.35 0.18,0.59T19.7,8.2l0.95,0.35q0.6,0.22 0.97,0.74T22,10.45V20q0,0.82-0.59,1.41T20,22H13ZM16,5h1V4H16V5Zm-3,7h7V10.45L19.05,10.1Q18.1,9.75 17.55,9T17,7.3V7H16V7.3Q16,8.25 15.45,9t-1.5,1.1L13,10.45V12Zm0,8h7V18H13v2Zm0-4h7V14H13v2ZM6,13Zm7,3V14v2Z" />
+</svg>`;
+
+const followTheSign = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<path d="M9.5,5.5q-0.82,0-1.41-0.59T7.5,3.5q0-0.83 0.59-1.41T9.5,1.5t1.41,0.59T11.5,3.5q0,0.82-0.59,1.41T9.5,5.5ZM3,23L5.75,8.9L4,9.65V13H2V8.3L7.25,6.15Q7.93,5.88 8.63,6.09Q9.33,6.3 9.7,6.95l0.95,1.6q0.68,1.1 1.81,1.78T15,11v2q-1.65,0-3.06-0.7q-1.41-0.7-2.39-1.9l-0.6,3L11,15.45V23H9V17L6.85,15L5.1,23H3Zm13.75,0V9H13V2h9V9H18.25V23h-1.5ZM18.03,7.97L20.5,5.5L18.03,3.02L16.95,4.1L17.6,4.75H14.5v1.5h3.1L16.95,6.9l1.08,1.07Z" />
+</svg>`;
+
+const assistWalker = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<path d="M13,21l0.85-8.28q-1.43-0.38-2.15-0.99q-0.72-0.61-1.45-1.34L7.88,12.75L10,14.88V21H8V15.75l-0.77-0.7L7.4,16.4L3.73,21.13L2.15,19.9L5.3,15.85l-1.43-2.8q-0.2-0.42-0.22-1.06T4.08,10.9L7.43,7.6q0.3-0.3 0.66-0.45T8.83,7q0.6,0 0.95,0.22t0.47,0.35l2,1.97q0.68,0.68 1.65,1.06T16,11h1.65q0.57,0 1,0.39t0.47,0.96l0.65,6.35q0.32,0.2 0.52,0.54T20.5,20q0,0.63-0.44,1.06T19,21.5t-1.07-0.44T17.48,20q0-0.43 0.2-0.76t0.55-0.54L18.1,17.5H14.85L14.5,21H13ZM12.5,7.5q-0.82,0-1.41-0.59T10.5,5.5q0-0.83 0.59-1.41T12.5,3.5t1.41,0.59T14.5,5.5q0,0.82-0.59,1.41T12.5,7.5ZM15,16h2.95L17.6,12.5H15.38L15,16Z"/>
+</svg>`;
+
+const ambulance = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"">
+<path d="M11,4V0h2V4H11ZM6.58,5.43l-3-3L5,1L8,4L6.58,5.43ZM4,23q-0.42,0-0.71-0.29Q3,22.43 3,22V14L5.1,8Q5.25,7.55 5.64,7.27T6.5,7H9V5h3.28q-0.6,0.85-0.94,1.86T11,9H6.85L5.38,13h6.9q0.43,0.6 0.95,1.11Q13.75,14.63 14.4,15H5v4H19V15.93q0.53-0.07 1.03-0.22T21,15.33V22q0,0.43-0.29,0.71T20,23H19q-0.43,0-0.71-0.29Q18,22.43 18,22V21H6v1q0,0.43-0.29,0.71T5,23H4Zm2-5H9q0.43,0 0.71-0.29Q10,17.43 10,17T9.71,16.29T9,16H6v2Zm12,0V16H15q-0.42,0-0.71,0.29T14,17t0.29,0.71T15,18h3ZM5,15v4V15Zm12.28-3.75L20.75,7.8L19.7,6.75L17.28,9.13L16.3,8.15L15.25,9.23l2.03,2.03Zm4.26-5.79Q23,6.93 23,9t-1.46,3.54T18,14q-2.07,0-3.54-1.46T13,9t1.46-3.54T18,4t3.54,1.46Z"/>
+</svg>`;
+---
+
+<article>
+  <p>
+    Button Chips:&nbsp;
+    <Chip type="button" bordered variant="neutral">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: localBar })} />
+      Neutral
+    </Chip>
+    &nbsp;
+    <Chip type="button" bordered variant="primary">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: localBar })} />
+      Primary
+    </Chip>
+    &nbsp;
+    <Chip type="button" bordered variant="secondary">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: localBar })} />
+      Secondary
+    </Chip>
+    &nbsp;
+    <Chip type="button" bordered variant="tertiary">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: localBar })} />
+      Tertiary
+    </Chip>
+    &nbsp;
+    <Chip type="button" bordered variant="success">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: check })} />
+      Success
+    </Chip>
+    &nbsp;
+    <Chip type="button" bordered variant="info">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: info })} />
+      Info
+    </Chip>
+    &nbsp;
+    <Chip type="button" bordered variant="warning">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: warning })} />
+      Warning
+    </Chip>
+    &nbsp;
+    <Chip type="button" bordered variant="error">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: dangerous })} />
+      Error
+    </Chip>
+  </p>
+
+  <p>
+    Click{' '}
+    <mark>
+      <strong>
+        <code>X</code>
+      </strong>
+    </mark>{' '}
+    to dismiss:&nbsp;
+    <Chip bordered type="dismissible" variant="tertiary">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: vawingHand })} />
+      Dismissible
+    </Chip>
+    &nbsp;
+    <Chip bordered type="dismissible" variant="warning">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: vawingHand })} />
+      Dismissible
+    </Chip>
+    &nbsp;
+    <Chip bordered type="dismissible" variant="info">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: vawingHand })} />
+      Dismissible
+    </Chip>
+    &nbsp;
+    <Chip bordered type="dismissible" variant="secondary">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: vawingHand })} />
+      Dismissible
+    </Chip>
+  </p>
+
+  <p>
+    Radio Chips:&nbsp;
+    <Chip bordered name="radio" value="rb1" type="radio" variant="neutral">
+      Radio 1
+    </Chip>
+    &nbsp;
+    <Chip bordered name="radio" value="rb2" type="radio" variant="primary">
+      Radio 2
+    </Chip>
+    &nbsp;
+    <Chip bordered name="radio" value="rb3" type="radio" variant="secondary">
+      Radio 3
+    </Chip>
+    &nbsp;
+    <Chip bordered name="radio" value="rb4" type="radio" variant="tertiary">
+      Radio 4
+    </Chip>
+    &nbsp;
+    <Chip bordered name="radio" value="rb5" type="radio" variant="success">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: check })} />
+      Radio 5
+    </Chip>
+    &nbsp;
+    <Chip bordered name="radio" value="rb6" type="radio" variant="info">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: info })} />
+      Radio 6
+    </Chip>
+    &nbsp;
+    <Chip bordered name="radio" value="rb7" type="radio" variant="warning">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: warning })} />
+      Radio 7
+    </Chip>
+    &nbsp;
+    <Chip bordered name="radio" value="rb8" type="radio" variant="error">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: dangerous })} />
+      Radio 8
+    </Chip>
+  </p>
+
+  <p>
+    Checkbox Chips:&nbsp;
+    <Chip bordered name="cb1" value="cb1" type="checkbox" variant="neutral">
+      Checkbox 1
+    </Chip>
+    &nbsp;
+    <Chip bordered name="c2" value="cb2" type="checkbox" variant="primary">
+      Checkbox 2
+    </Chip>
+    &nbsp;
+    <Chip bordered name="cb3" value="cb3" type="checkbox" variant="secondary">
+      Checkbox 3
+    </Chip>
+    &nbsp;
+    <Chip bordered name="cb4" value="cb4" type="checkbox" variant="tertiary">
+      Checkbox 4
+    </Chip>
+    &nbsp;
+    <Chip bordered name="cb5" value="cb5" type="checkbox" variant="success">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: check })} />
+      Checkbox 5
+    </Chip>
+    &nbsp;
+    <Chip bordered name="cb6" value="cb6" type="checkbox" variant="info">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: info })} />
+      Checkbox 6
+    </Chip>
+    &nbsp;
+    <Chip bordered name="cb7" value="cb7" type="checkbox" variant="warning">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: warning })} />
+      Checkbox 7
+    </Chip>
+    &nbsp;
+    <Chip bordered name="cb5" value="cb8" type="checkbox" variant="error">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: dangerous })} />
+      Checkbox 8
+    </Chip>
+  </p>
+
+  <p>
+    Link Chips:&nbsp;
+    <Chip bordered type="link" href="#!" variant="neutral">
+      Link 1
+    </Chip>
+    &nbsp;
+    <Chip bordered type="link" href="#!" target="_blank" variant="primary">
+      External Link
+    </Chip>
+    &nbsp;
+    <Chip bordered type="link" href="#!" variant="secondary">
+      Link 3
+    </Chip>
+    &nbsp;
+    <Chip bordered type="link" href="#!" variant="tertiary">
+      Link 4
+    </Chip>
+    &nbsp;
+    <Chip bordered type="link" href="#!" variant="success">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: check })} />
+      Link 5
+    </Chip>
+    &nbsp;
+    <Chip bordered type="link" href="#!" variant="info">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: info })} />
+      Link 6
+    </Chip>
+    &nbsp;
+    <Chip bordered type="link" href="#!" variant="warning">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: warning })} />
+      Link 7
+    </Chip>
+    &nbsp;
+    <Chip bordered type="link" href="#!" variant="error">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: dangerous })} />
+      Link 8
+    </Chip>
+  </p>
+
+  <p>
+    Disabled Chip:&nbsp;
+    <Chip type="button" bordered disabled variant="primary">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: localBar })} />
+      Chip
+    </Chip>
+    &nbsp;
+    <Chip type="radio" bordered checked disabled variant="error">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: localBar })} />
+      Chip
+    </Chip>
+    &nbsp;
+    <Chip type="checkbox" bordered checked disabled variant="success">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: localBar })} />
+      Chip
+    </Chip>
+    &nbsp;
+    <Chip bordered disabled type="dismissible" variant="tertiary">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: vawingHand })} />
+      Dismissible
+    </Chip>
+    &nbsp;
+    <Chip bordered type="link" href="#!" target="_blank" variant="neutral" disabled>
+      External Link
+    </Chip>
+  </p>
+  <hr />
+  <br />
+  <p>
+    The default height of a chip is one line height,
+    <mark>
+      <code>1lh</code>
+    </mark>
+    , which is determined by the actual font size.
+  </p>
+  <p>
+    <strong>Note:</strong> A chip without a text should be labelled, either by <code>aria-label</code> or by
+    <code>aria-labelled-by</code>.
+  </p>
+
+  <div style="display: flex; align-items: center; gap: 0.5rem;">
+    <Chip type="button" variant="primary" bordered style="font-size: 2em;" aria-label="The chip label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: followTheSign })} />
+    </Chip>
+    <Chip type="button" variant="secondary" bordered style="font-size: 1.75em;" aria-label="The chip label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: liquour })} />
+    </Chip>
+    <Chip type="button" variant="success" bordered style="font-size: 1.5em;" aria-label="The chip label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: localBar })} />
+    </Chip>
+    <Chip type="button" variant="warning" bordered style="font-size: 1.25em;" aria-label="The chip label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: ambulance })} />
+    </Chip>
+    <Chip type="button" variant="error" bordered aria-label="The chip label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: assistWalker })} />
+    </Chip>
+    <Chip type="button" variant="warning" bordered style="font-size: 1.25em;" aria-label="The chip label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: ambulance })} />
+    </Chip>
+    <Chip type="button" variant="success" bordered style="font-size: 1.5em;" aria-label="The chip label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: localBar })} />
+    </Chip>
+    <Chip type="button" variant="secondary" bordered style="font-size: 1.75em;" aria-label="The chip label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: liquour })} />
+    </Chip>
+    <Chip type="button" variant="primary" bordered style="font-size: 2em;" aria-label="The chip label">
+      <MorphLinesIcon slot="icon" fromLines={xLines} toLines={tripleLines} active hover stroke-width={4} />
+    </Chip>
+  </div>
+
+  <h3>Ghost Chips</h3>
+
+  <p>
+    Button Chips:&nbsp;
+    <Chip ghost type="button" bordered variant="neutral">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: localBar })} />
+      Neutral
+    </Chip>
+    &nbsp;
+    <Chip ghost type="button" bordered variant="primary">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: localBar })} />
+      Primary
+    </Chip>
+    &nbsp;
+    <Chip ghost type="button" bordered variant="secondary">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: localBar })} />
+      Secondary
+    </Chip>
+    &nbsp;
+    <Chip ghost type="button" bordered variant="tertiary">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: localBar })} />
+      Tertiary
+    </Chip>
+    &nbsp;
+    <Chip ghost type="button" bordered variant="success">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: check })} />
+      Success
+    </Chip>
+    &nbsp;
+    <Chip ghost type="button" bordered variant="info">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: info })} />
+      Info
+    </Chip>
+    &nbsp;
+    <Chip ghost type="button" bordered variant="warning">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: warning })} />
+      Warning
+    </Chip>
+    &nbsp;
+    <Chip ghost type="button" bordered variant="error">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: dangerous })} />
+      Error
+    </Chip>
+  </p>
+
+  <p>
+    Click{' '}
+    <mark>
+      <strong>
+        <code>X</code>
+      </strong>
+    </mark>{' '}
+    to dismiss:&nbsp;
+    <Chip ghost bordered type="dismissible" variant="tertiary">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: vawingHand })} />
+      Dismissible
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered type="dismissible" variant="warning">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: vawingHand })} />
+      Dismissible
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered type="dismissible" variant="info">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: vawingHand })} />
+      Dismissible
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered type="dismissible" variant="secondary">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: vawingHand })} />
+      Dismissible
+    </Chip>
+  </p>
+
+  <p>
+    Radio Chips:&nbsp;
+    <Chip ghost bordered name="radio-g" value="rb1" type="radio" variant="neutral">
+      Radio 1
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered name="radio-g" value="rb2" type="radio" variant="primary">
+      Radio 2
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered name="radio-g" value="rb3" type="radio" variant="secondary">
+      Radio 3
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered name="radio-g" value="rb4" type="radio" variant="tertiary">
+      Radio 4
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered name="radio-g" value="rb5" type="radio" variant="success">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: check })} />
+      Radio 5
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered name="radio-g" value="rb6" type="radio" variant="info">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: info })} />
+      Radio 6
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered name="radio-g" value="rb7" type="radio" variant="warning">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: warning })} />
+      Radio 7
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered name="radio-g" value="rb8" type="radio" variant="error">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: dangerous })} />
+      Radio 8
+    </Chip>
+  </p>
+
+  <p>
+    Checkbox Chips:&nbsp;
+    <Chip ghost bordered name="cb1" value="cb1" type="checkbox" variant="neutral">
+      Checkbox 1
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered name="c2" value="cb2" type="checkbox" variant="primary">
+      Checkbox 2
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered name="cb3" value="cb3" type="checkbox" variant="secondary">
+      Checkbox 3
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered name="cb4" value="cb4" type="checkbox" variant="tertiary">
+      Checkbox 4
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered name="cb5" value="cb5" type="checkbox" variant="success">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: check })} />
+      Checkbox 5
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered name="cb6" value="cb6" type="checkbox" variant="info">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: info })} />
+      Checkbox 6
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered name="cb7" value="cb7" type="checkbox" variant="warning">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: warning })} />
+      Checkbox 7
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered name="cb5" value="cb8" type="checkbox" variant="error">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: dangerous })} />
+      Checkbox 8
+    </Chip>
+  </p>
+
+  <p>
+    Link Chips:&nbsp;
+    <Chip ghost bordered type="link" href="#!" variant="neutral">
+      Link 1
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered type="link" href="#!" target="_blank" variant="primary">
+      External Link
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered type="link" href="#!" variant="secondary">
+      Link 3
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered type="link" href="#!" variant="tertiary">
+      Link 4
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered type="link" href="#!" variant="success">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: check })} />
+      Link 5
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered type="link" href="#!" variant="info">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: info })} />
+      Link 6
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered type="link" href="#!" variant="warning">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: warning })} />
+      Link 7
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered type="link" href="#!" variant="error">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: dangerous })} />
+      Link 8
+    </Chip>
+  </p>
+
+  <p>
+    Disabled Chip:&nbsp;
+    <Chip ghost type="button" bordered disabled variant="primary">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: localBar })} />
+      Chip
+    </Chip>
+    &nbsp;
+    <Chip ghost type="radio" bordered checked disabled variant="error">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: localBar })} />
+      Chip
+    </Chip>
+    &nbsp;
+    <Chip ghost type="checkbox" bordered checked disabled variant="success">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: localBar })} />
+      Chip
+    </Chip>
+    &nbsp;
+    <Chip ghost disabled bordered type="dismissible" variant="tertiary">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: vawingHand })} />
+      Dismissible
+    </Chip>
+    &nbsp;
+    <Chip ghost bordered type="link" href="#!" target="_blank" variant="neutral" disabled>
+      External Link
+    </Chip>
+  </p>
+
+  <hr />
+  <br />
+  <p>
+    The default height of a chip is one line height,
+    <mark>
+      <code>1lh</code>
+    </mark>
+    , which is determined by the actual font size.
+  </p>
+  <p>
+    <strong>Note:</strong> A chip without a text should be labelled, either by <code>aria-label</code> or by
+    <code>aria-labelled-by</code>.
+  </p>
+
+  <div style="display: flex; align-items: center; gap: 0.5rem;">
+    <Chip ghost type="button" variant="primary" bordered style="font-size: 2em;" aria-label="The chip label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: followTheSign })} />
+    </Chip>
+    <Chip ghost type="button" variant="secondary" bordered style="font-size: 1.75em;" aria-label="The chip label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: liquour })} />
+    </Chip>
+    <Chip ghost type="button" variant="success" bordered style="font-size: 1.5em;" aria-label="The chip label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: localBar })} />
+    </Chip>
+    <Chip ghost type="button" variant="warning" bordered style="font-size: 1.25em;" aria-label="The chip label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: ambulance })} />
+    </Chip>
+    <Chip ghost type="button" variant="error" bordered aria-label="The chip label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: assistWalker })} />
+    </Chip>
+    <Chip ghost type="button" variant="warning" bordered style="font-size: 1.25em;" aria-label="The chip label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: ambulance })} />
+    </Chip>
+    <Chip ghost type="button" variant="success" bordered style="font-size: 1.5em;" aria-label="The chip label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: localBar })} />
+    </Chip>
+    <Chip ghost type="button" variant="secondary" bordered style="font-size: 1.75em;" aria-label="The chip label">
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: liquour })} />
+    </Chip>
+    <Chip ghost type="button" variant="primary" bordered style="font-size: 2em;" aria-label="The chip label">
+      <MorphLinesIcon slot="icon" fromLines={xLines} toLines={tripleLines} active hover stroke-width={4} />
+    </Chip>
+  </div>
+
+  <h4>Explicit Sized Chips</h4>
+
+  <div style="display: flex; align-items: center; gap: 1rem;">
+    <Chip type="button" size="s" variant="success" bordered>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: check })} />
+      Small
+    </Chip>
+    <Chip type="button" size="m" variant="info" bordered>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: info })} />
+      Medium
+    </Chip>
+    <Chip type="button" size="l" variant="warning" bordered>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: warning })} />
+      Large
+    </Chip>
+  </div>
+  <br />
+  <div style="display: flex; align-items: center; gap: 1rem;">
+    <Chip type="checkbox" size="s" variant="success" bordered ghost>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: check })} />
+      Small
+    </Chip>
+    <Chip type="checkbox" size="m" variant="info" bordered ghost>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: info })} />
+      Medium
+    </Chip>
+    <Chip type="checkbox" size="l" variant="warning" bordered ghost>
+      <SvgIcon slot="icon" getSvgData={() => ({ rawSvg: warning })} />
+      Large
+    </Chip>
+  </div>
+</article>

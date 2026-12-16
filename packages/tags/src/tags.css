@@ -1,0 +1,164 @@
+@layer components {
+  :is(.badge, .chip)[data-variant] {
+    --swatch-color: light-dark(var(--shade-100), var(--shade-200));
+  }
+
+  :is(.badge, .chip) {
+    --_border-color: light-dark(var(--shade-A200), var(--shade-A100));
+    --_gap: var(--space-xs);
+    --_height: 1lh;
+    --_icon-color: var(--shade-700);
+    --_icon-scale: 1;
+    --_padding-inline: var(--space-xs);
+
+    align-items: center;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    border: none;
+    border-radius: calc(infinity * 1px);
+    display: inline-flex;
+    gap: var(--_gap);
+    height: var(--_height);
+    justify-content: center;
+    max-width: 100%;
+    min-width: var(--_height);
+    padding-block: 0;
+    padding-inline: 0;
+    position: relative;
+    user-select: none;
+    vertical-align: bottom;
+    white-space: nowrap;
+    width: fit-content;
+
+    /* Medium: matches 1.5lh input fields */
+    &[data-size="m"] {
+      --_height: 1.5lh;
+      --_gap: var(--space-s);
+      --_padding-inline: var(--space-s);
+      --_icon-scale: 1.2;
+
+      font-size: var(--font-size-l);
+      font-weight: 600;
+    }
+
+    /* Large: 2lh */
+    &[data-size="l"] {
+      --_height: 2lh;
+      --_padding-inline: var(--space-m);
+      --_gap: var(--space-s);
+      --_icon-scale: 1.3;
+
+      font-size: var(--font-size-l);
+      font-weight: 600;
+    }
+
+    &[data-ghost] {
+      --_border-color: var(--subtle-border-color);
+      --_icon-color: var(--normal-text);
+
+      background-color: transparent;
+      color: inherit;
+
+      &[data-ghost="primary"] {
+        --_border-color: var(--accent-color);
+        --_icon-color: var(--accent-color);
+      }
+
+      &[data-ghost="secondary"] {
+        --_border-color: var(--secondary-text);
+        --_icon-color: var(--secondary-text);
+      }
+
+      &[data-ghost="tertiary"] {
+        --_border-color: var(--tertiary-text);
+        --_icon-color: var(--tertiary-text);
+      }
+
+      &[data-ghost="error"] {
+        --_border-color: var(--error-text);
+        --_icon-color: var(--error-text);
+      }
+
+      &[data-ghost="info"] {
+        --_border-color: var(--info-text);
+        --_icon-color: var(--info-text);
+      }
+
+      &[data-ghost="success"] {
+        --_border-color: var(--success-text);
+        --_icon-color: var(--success-text);
+      }
+
+      &[data-ghost="warning"] {
+        --_border-color: var(--warning-text);
+        --_icon-color: var(--warning-text);
+      }
+    }
+
+    &.pad-inline {
+      padding-inline: var(--_padding-inline);
+    }
+
+    &.rectangular {
+      border-radius: var(--space-2xs);
+    }
+
+    /* Design system uses box-shadow for :hover, so the component's border is drawn in ::after */
+    &.bordered::after {
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 1px var(--_border-color);
+      content: "";
+      inset: 0;
+      pointer-events: none;
+      position: absolute;
+    }
+
+    & > small {
+      font-size: 0.875em;
+      font-weight: normal;
+      min-width: 0; /* Allows flex item to shrink below its content width */
+      overflow-x: clip;
+      overflow-y: visible;
+      text-box: trim-both cap alphabetic;
+      text-overflow: ellipsis;
+    }
+
+    & > :is(small, .badge-icon, .chip-icon, .chip-mark, .chip-close) {
+      display: inline-block;
+      vertical-align: baseline;
+    }
+
+    & > :is(.badge-icon, .chip-icon) {
+      line-height: 0;
+      text-align: center;
+      transform: scale(calc(var(--_icon-scale) * 1.1));
+      width: auto;
+
+      &.downscale-icon {
+        transform: scale(calc(var(--_icon-scale) * 0.875));
+      }
+
+      & :is(svg, img) {
+        color: var(--_icon-color);
+        height: 1em;
+        width: 1em;
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    /* 1. Replace stripped box-shadow borders with a real 1px border */
+    :is(.badge, .chip) {
+      border: 1px solid CanvasText;
+
+      &.bordered::after {
+        display: none;
+      }
+
+      & :is(svg, img) {
+        color: CanvasText;
+      }
+    }
+  }
+}

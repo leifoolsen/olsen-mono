@@ -1,0 +1,50 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import './tags.css';
+
+type TagSize = 's' | 'm' | 'l';
+
+type VariantType = 'neutral' | 'primary' | 'secondary' | 'tertiary' | 'success' | 'info' | 'warning' | 'error';
+
+type Props = HTMLAttributes<'span'> & {
+  bordered?: boolean;
+  ghost?: boolean;
+  rectangular?: boolean;
+  size?: TagSize;
+  variant?: VariantType;
+};
+
+const {
+  bordered,
+  class: className,
+  ghost = false,
+  rectangular,
+  role,
+  size = 's',
+  variant = 'neutral',
+  ...rest
+} = Astro.props;
+const hasDefault = Astro.slots.has('default');
+const hasIcon = Astro.slots.has('icon');
+---
+
+<span
+  data-ghost={ghost ? variant : undefined}
+  data-size={size === 's' ? undefined : size}
+  data-tag="badge"
+  data-variant={ghost ? undefined : variant}
+  class:list={['badge', bordered && 'bordered', hasDefault && 'pad-inline', rectangular && 'rectangular', className]}
+  role={role ?? (!hasDefault ? 'img' : undefined)}
+  {...rest}
+>
+  {hasIcon && (
+    <span class:list={['badge-icon', !hasDefault && 'downscale-icon']}>
+      <slot name="icon" />
+    </span>
+  )}
+  {hasDefault && (
+    <small>
+      <slot />
+    </small>
+  )}
+</span>
